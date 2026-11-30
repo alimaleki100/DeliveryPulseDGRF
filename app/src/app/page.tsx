@@ -137,67 +137,57 @@ export default function DiagnosticCockpitPage() {
             {/* Enterprise Project Mode Card */}
             <div
               onClick={() => setMode('project')}
-              className={`cursor-pointer rounded-xl p-3.5 border transition-all text-left relative overflow-hidden flex flex-col justify-between ${
+              className={`cursor-pointer rounded-xl p-3 border transition-all text-left relative overflow-hidden flex items-center justify-between ${
                 mode === 'project'
                   ? 'border-indigo-500/80 bg-indigo-950/20 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/40'
                   : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/60'
               }`}
             >
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="flex items-start gap-2.5">
-                  <div
-                    className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors shrink-0 mt-0.5 ${
-                      mode === 'project'
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    <Briefcase className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-white leading-snug">Enterprise Project Mode (DGRF-Project)</h3>
-                    <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">Fixed-Scope, Capital IT & Integration</p>
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                    mode === 'project'
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  <Briefcase className="h-4 w-4" />
                 </div>
-                {mode === 'project' && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
-                    ACTIVE
-                  </span>
-                )}
+                <h3 className="text-xs font-bold text-white leading-snug">Project Health Assessment</h3>
               </div>
+              {mode === 'project' && (
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
+                  ACTIVE
+                </span>
+              )}
             </div>
 
             {/* Digital Product Mode Card */}
             <div
               onClick={() => setMode('product')}
-              className={`cursor-pointer rounded-xl p-3.5 border transition-all text-left relative overflow-hidden flex flex-col justify-between ${
+              className={`cursor-pointer rounded-xl p-3 border transition-all text-left relative overflow-hidden flex items-center justify-between ${
                 mode === 'product'
                   ? 'border-sky-500/80 bg-sky-950/20 shadow-md shadow-sky-500/10 ring-1 ring-sky-500/40'
                   : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/60'
               }`}
             >
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="flex items-start gap-2.5">
-                  <div
-                    className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors shrink-0 mt-0.5 ${
-                      mode === 'product'
-                        ? 'bg-sky-600 text-white shadow-sm'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    <Boxes className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-white leading-snug">Digital Product Mode (DGRF-Product)</h3>
-                    <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">Outcome-Driven SaaS & Continuous Discovery</p>
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                    mode === 'product'
+                      ? 'bg-sky-600 text-white shadow-sm'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  <Boxes className="h-4 w-4" />
                 </div>
-                {mode === 'product' && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
-                    ACTIVE
-                  </span>
-                )}
+                <h3 className="text-xs font-bold text-white leading-snug">Product Health Assessment</h3>
               </div>
+              {mode === 'product' && (
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
+                  ACTIVE
+                </span>
+              )}
             </div>
           </div>
 

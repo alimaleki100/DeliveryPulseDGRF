@@ -210,11 +210,11 @@ export const DimensionSlider: React.FC<DimensionSliderProps> = ({
               <button
                 key={opt.value}
                 onClick={() => onChange(opt.value)}
-                className={`text-left p-3 rounded-xl border text-xs transition-all duration-150 flex flex-col justify-between ${
+                className={`group relative text-left p-3 rounded-xl border text-xs transition-all duration-150 flex flex-col justify-between ${
                   borderColors[opt.level]
                 }`}
               >
-                <div>
+                <div className="w-full">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[10px] font-mono uppercase font-bold text-slate-500">
                       Level {opt.level}
@@ -234,13 +234,26 @@ export const DimensionSlider: React.FC<DimensionSliderProps> = ({
                     {opt.label}
                   </div>
 
-                  <p className="text-[10.5px] text-slate-400 leading-snug mb-2 line-clamp-2">
+                  <p className="text-[10.5px] text-slate-400 leading-snug line-clamp-2">
                     {opt.description}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800/80 text-[10px] text-slate-500 leading-tight line-clamp-2 italic">
-                  Criteria: {opt.criteria}
+                {/* Floating Criteria Tooltip on Hover / Keyboard Focus */}
+                <div className="absolute bottom-full mb-2 left-0 right-0 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-30">
+                  <div className="bg-[#0B111E] border border-[#334155] text-slate-200 text-xs rounded-lg p-3 shadow-xl backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2 mb-1 pb-1 border-b border-slate-800">
+                      <span className="text-[10px] font-mono uppercase font-bold text-slate-400">
+                        Level {opt.level} Criteria
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                        {opt.value} pts
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
+                      <strong className="text-slate-400 font-medium">Criteria:</strong> {opt.criteria}
+                    </p>
+                  </div>
                 </div>
               </button>
             );
