@@ -3,14 +3,11 @@
  * 
  * Implements:
  * - Step 1: Governance Mode Selection ('project' | 'product')
- * - Step 2: Lifecycle Phase Calibration (Dynamic 2 Project Phases vs. 3 Product Phases)
- * - Step 3: Interactive Questionnaires (Dynamic Re-routing per Phase)
+ * - Step 2: Lifecycle Phase Calibration (4 Project Phases vs. 4 Product Phases)
+ * - Step 3: Interactive Questionnaires (D1-D5 & O1-O5 for Project; G1-G5 & P1-P5 for Product)
  * - Step 4: Real-Time Calculation & Nonlinear Penalty Engines:
  *   Project Penalty: If (D1 === 25 && D2 >= 13) { PrjGov = Math.min(100, rawPrjGov + 10); }
- *   Product Penalty:
- *     Discovery: If (P1 === 25 && P3 >= 14) { PrdDel = Math.min(100, rawPrdDel + 12); }
- *     PMF: If (P1 === 25 && P4 >= 14) { PrdDel = Math.min(100, rawPrdDel + 12); } // Blind Leaky Bucket
- *     Scale: If (P1 === 25 && P3 >= 14) { PrdDel = Math.min(100, rawPrdDel + 12); }
+ *   Product Penalty: If (P1 === 25 && P4 >= 14) { PrdDel = Math.min(100, rawPrdDel + 12); } // Blind Leaky Bucket Penalty
  * 
  * Quadrants:
  * - Project: Q1: Systemic Fragility | Q2: Fragile Governance | Q3: Resilient Equilibrium | Q4: Execution Constraint
@@ -21,9 +18,17 @@
 
 export type GovernanceMode = 'project' | 'product';
 
-export type ProjectPhase = 'preflight' | 'live';
+export type ProjectPhase =
+  | 'inception'
+  | 'procurement'
+  | 'execution'
+  | 'cutover';
 
-export type ProductPhase = 'discovery' | 'pmf' | 'scale';
+export type ProductPhase =
+  | 'discovery'
+  | 'pmf'
+  | 'scale'
+  | 'maturity';
 
 export interface PhaseDefinition {
   id: string;
@@ -34,37 +39,55 @@ export interface PhaseDefinition {
 
 export const PROJECT_PHASES: PhaseDefinition[] = [
   {
-    id: 'preflight',
-    name: 'Pre-Flight Scoping (PrjPreFlight)',
-    subtitle: 'Phase 0',
-    focus: 'Mandate clarity, vendor contracting structure, baseline ring-fencing, and architectural boundary definition before major capital commitment.',
+    id: 'inception',
+    name: 'Inception & Chartering',
+    subtitle: 'Phase 1',
+    focus: 'Sponsor mandate & scope baseline definition',
   },
   {
-    id: 'live',
-    name: 'In-Flight / Live Delivery (PrjLive)',
-    subtitle: 'Active Delivery',
-    focus: 'Observed change discipline, schedule & burn drift, regression defects, and stakeholder friction during active delivery.',
+    id: 'procurement',
+    name: 'Procurement & Architecture',
+    subtitle: 'Phase 2',
+    focus: 'Vendor terms, milestone definitions, tech debt',
+  },
+  {
+    id: 'execution',
+    name: 'Mid-Flight Execution / Build',
+    subtitle: 'Phase 3',
+    focus: 'Change-order churn, sprint velocity, burn rate',
+  },
+  {
+    id: 'cutover',
+    name: 'Integration & Cutover / UAT',
+    subtitle: 'Phase 4',
+    focus: 'Defect backlogs, operational readiness, stakeholder panic',
   },
 ];
 
 export const PRODUCT_PHASES: PhaseDefinition[] = [
   {
     id: 'discovery',
-    name: 'Phase 1: Discovery & 0-to-1 Validation',
-    subtitle: 'Phase 1',
-    focus: 'Problem-solution validation, customer interview cadence, pivot speed, and assumption-to-evidence ratio.',
+    name: '0-to-1 Discovery & Validation',
+    subtitle: 'Horizon 1',
+    focus: 'Problem-solution fit, discovery cadence, roadmap flexibility',
   },
   {
     id: 'pmf',
-    name: 'Phase 2: Product-Market Fit (PMF) & Retention',
-    subtitle: 'Phase 2',
-    focus: 'Cohort retention curves, core funnel activation, user churn, and value stickiness before scaling.',
+    name: 'Product-Market Fit & Early Traction',
+    subtitle: 'Horizon 2',
+    focus: 'Retention curves, cohort churn, feature bloat',
   },
   {
     id: 'scale',
-    name: 'Phase 3: Scale & Expansion',
-    subtitle: 'Phase 3',
-    focus: 'Unit economics (LTV/CAC), CI/CD lead time, multi-team cognitive load, and architectural scalability.',
+    name: 'Scale & Market Expansion',
+    subtitle: 'Horizon 3',
+    focus: 'Unit economics, CAC/LTV, cross-team coupling, cognitive overload',
+  },
+  {
+    id: 'maturity',
+    name: 'Maturity & Architectural Debt',
+    subtitle: 'Horizon 4',
+    focus: 'Platform refactoring, legacy drag, growth plateau',
   },
 ];
 
@@ -102,28 +125,28 @@ export const PROJECT_D1: DimensionDef<0 | 8 | 16 | 25> = {
       value: 0,
       level: 0,
       label: 'Single Accountable Executive',
-      description: 'Single accountable executive with full budget and unilateral veto power.',
+      description: 'Single accountable executive with full budget and veto power.',
       criteria: 'Weekly steering cadence with immediate decision turnaround on all escalated blockers.',
     },
     {
       value: 8,
       level: 1,
-      label: 'Clear Sponsor with Escalation Cadence',
-      description: 'Clear sponsor, weekly cadence, structured escalation pathways with documented sign-offs.',
+      label: 'Clear Sponsor with Structured Cadence',
+      description: 'Clear sponsor, weekly cadence, structured escalation.',
       criteria: 'Decisions resolved within 3-5 business days; minor cross-functional consensus friction.',
     },
     {
       value: 16,
       level: 2,
-      label: 'Steering Committee / Diffuse Authority',
-      description: 'Steering committee with diffuse accountability; deferred decisions and political compromise.',
+      label: 'Steering Committee with Diffuse Authority',
+      description: 'Steering committee with diffuse accountability; deferred decisions.',
       criteria: 'Decisions require multi-departmental consensus; critical blockers delayed by >2 weeks.',
     },
     {
       value: 25,
       level: 3,
-      label: 'Absentee / Paralyzed Sponsor',
-      description: 'Absent or paralyzed sponsor; multi-committee gridlock; rogue unilateral team decisions.',
+      label: 'Absent / Paralyzed Sponsor',
+      description: 'Absent/paralyzed sponsor; multi-committee gridlock; rogue decisions.',
       criteria: 'Steering meetings canceled; no single authority can approve scope changes or release contingency.',
     },
   ],
@@ -141,28 +164,28 @@ export const PROJECT_D2: DimensionDef<0 | 7 | 13 | 20> = {
       value: 0,
       level: 0,
       label: 'Outcome-Aligned / Shared-Risk Contract',
-      description: 'Outcome-aligned / shared-risk milestone contract with escrowed performance deliverables.',
+      description: 'Outcome-aligned / shared-risk milestone contract.',
       criteria: 'Vendor margin tied directly to working production capabilities and acceptance criteria.',
     },
     {
       value: 7,
       level: 1,
-      label: 'Capped T&M with Quality Gates',
-      description: 'Capped Time & Materials with strict quality gate sign-offs and clear milestone thresholds.',
+      label: 'Capped T&M with Quality Gate Sign-Offs',
+      description: 'Capped T&M with quality gate sign-offs.',
       criteria: 'Not-to-exceed ceiling with mandatory architectural reviews before billing increments.',
     },
     {
       value: 13,
       level: 2,
-      label: 'Open T&M Without Scope Ceiling',
-      description: 'Time & Materials without scope ceiling; vendor friction and misaligned commercial incentives.',
+      label: 'T&M Without Scope Ceiling',
+      description: 'Time & Materials without scope ceiling; vendor friction.',
       criteria: 'Invoicing based solely on developer hours logged rather than verified software deliverables.',
     },
     {
       value: 20,
       level: 3,
-      label: 'Adversarial Cost-Plus / Uncapped Drag',
-      description: 'Cost-plus or open T&M; vendor profit incentive tied directly to delays and scope churn.',
+      label: 'Cost-Plus / Open T&M with Misaligned Profit',
+      description: 'Cost-plus or open T&M; vendor profit incentive tied to delays.',
       criteria: 'Active legal disputes over change requests; vendor withholding key IP or senior resources.',
     },
   ],
@@ -180,28 +203,28 @@ export const PROJECT_D3: DimensionDef<0 | 7 | 14 | 20> = {
       value: 0,
       level: 0,
       label: 'Zero-Sum Trade-off Governance',
-      description: 'Zero-sum trade-off governance; formal gate for any scope addition requiring scope deletion.',
+      description: 'Zero-sum trade-off governance; formal gate for any scope addition.',
       criteria: 'Every new feature addition requires equal descoping or explicit sponsor budget release.',
     },
     {
       value: 7,
       level: 1,
       label: 'Impact Verification Required',
-      description: 'Impact verification required before change acceptance; documented cost/schedule modeling.',
+      description: 'Impact verification required before acceptance.',
       criteria: 'CCB meets bi-weekly; proposed changes analyzed for critical path impact before approval.',
     },
     {
       value: 14,
       level: 2,
       label: 'Permissive Change Control',
-      description: 'Permissive change control; scope creep masked as refinement or user story elaboration.',
+      description: 'Permissive change control; scope creep masked as refinement.',
       criteria: 'Backlog grows unbounded; sprint commitments broken to accommodate mid-flight requests.',
     },
     {
       value: 20,
       level: 3,
       label: 'Uncontrolled Backdoor Creep',
-      description: 'Uncontrolled backdoor creep; political feature insertions directly from stakeholders without budget.',
+      description: 'Uncontrolled backdoor creep; political feature insertions without budget.',
       criteria: 'No baseline exists; engineering accepts direct offline tasks from executive sponsors.',
     },
   ],
@@ -219,28 +242,28 @@ export const PROJECT_D4: DimensionDef<0 | 7 | 14 | 20> = {
       value: 0,
       level: 0,
       label: 'Ring-Fenced Reserve (>20%)',
-      description: 'Ring-fenced reserve (>20%) controlled solely by sponsor for risk mitigation.',
+      description: 'Ring-fenced reserve (>20%) controlled solely by sponsor.',
       criteria: 'Dedicated financial buffer explicitly allocated for known unknowns and technical volatility.',
     },
     {
       value: 7,
       level: 1,
       label: 'Standard Reserve (10–15%)',
-      description: 'Standard reserve (10–15%) with planned drawdowns and structured release criteria.',
+      description: 'Standard reserve (10–15%) with planned drawdowns.',
       criteria: 'Reserve tracked against program risk register with periodic actuarial reviews.',
     },
     {
       value: 14,
       level: 2,
       label: 'Depleted Reserve (<5%)',
-      description: 'Depleted reserve (<5%); emergency requests needed for unexpected operational blockers.',
+      description: 'Depleted reserve (<5%); emergency requests needed for blockers.',
       criteria: 'Contingency spent on early baseline errors; zero absorption capacity remaining.',
     },
     {
       value: 20,
       level: 3,
       label: 'Zero Buffer / Optimistic Budgeting',
-      description: 'Zero buffer; optimistic budgeting; zero contingency absorption capacity.',
+      description: 'Zero buffer; optimistic budgeting; zero contingency absorption.',
       criteria: 'Budget assumes 100% ideal conditions; any technical defect causes immediate financial overrun.',
     },
   ],
@@ -258,235 +281,38 @@ export const PROJECT_D5: DimensionDef<0 | 5 | 10 | 15> = {
       value: 0,
       level: 0,
       label: 'Decoupled Modular Architecture',
-      description: 'Decoupled modular services; isolated interfaces with clear API contracts.',
+      description: 'Decoupled modular services; isolated interfaces.',
       criteria: 'Components can be built, tested, and deployed independently without lockstep coordination.',
     },
     {
       value: 5,
       level: 1,
       label: 'Bounded Monolith with Clean APIs',
-      description: 'Bounded monolith; clean integration points with documented interface specifications.',
+      description: 'Bounded monolith; clean integration points.',
       criteria: 'Controlled dependencies; well-structured schema boundaries with minimal cross-service leaking.',
     },
     {
       value: 10,
       level: 2,
       label: 'Synchronous Legacy Dependencies',
-      description: 'Synchronous legacy dependencies; cross-system blocking during integration testing.',
+      description: 'Synchronous legacy dependencies; cross-system blocking.',
       criteria: 'Testing blocked waiting for mainframe/legacy system availability; brittle shared staging environments.',
     },
     {
       value: 15,
       level: 3,
       label: 'Undocumented Spaghetti Monolith',
-      description: 'Undocumented spaghetti monolith; high coupling; brittle shared databases and zero isolation.',
+      description: 'Undocumented spaghetti monolith; high coupling; brittle shared databases.',
       criteria: 'Any code change in module A triggers unpredictable regression outages in unrelated module B.',
     },
   ],
 };
 
 // =========================================================================
-// 2. ENTERPRISE PROJECT MODE: PART 2 OPERATIONAL DELIVERY (PrjDel)
+// 2. ENTERPRISE PROJECT MODE: PART 2 OPERATIONAL DELIVERY (PrjDel, O1–O5)
 // =========================================================================
 
-// A. PRE-FLIGHT SCOPING (PrjPreFlight P1–P5)
-export const PROJECT_PREFLIGHT_P1: DimensionDef<0 | 8 | 16 | 25> = {
-  code: 'P1',
-  name: 'Deadline Realism & Estimation Rigor',
-  category: 'del',
-  maxPoints: 25,
-  weightLabel: '25 pts',
-  focusArea: 'Planning Fallacy & Reference Class Forecasting',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Empirical Probabilistic Estimation',
-      description: 'Schedule derived from historical reference class benchmarks and Monte Carlo simulations (P80 confidence).',
-      criteria: 'Quantitative Schedule Risk Analysis (QSRA) report with distribution curves and risk-adjusted milestone dates.',
-    },
-    {
-      value: 8,
-      level: 1,
-      label: 'Parametric Estimation with Benchmarks',
-      description: 'Schedule built using standardized work breakdown structures (WBS) and verified organizational velocity benchmarks.',
-      criteria: 'Documented bottom-up WBS cross-referenced against >= 3 comparable organizational deliveries.',
-    },
-    {
-      value: 16,
-      level: 2,
-      label: 'Optimistic Expert Consensus',
-      description: 'Schedule based on subjective engineer consensus assuming zero external delays and immediate onboarding.',
-      criteria: 'High-level Gantt chart without confidence bounds; dependencies assumed parallel with zero float.',
-    },
-    {
-      value: 25,
-      level: 3,
-      label: 'Mandated Arbitrary Deadline',
-      description: 'Target completion date mandated top-down by marketing or C-suite without feasibility review or architecture consultation.',
-      criteria: 'Delivery date fixed by public corporate press release prior to scoping or architecture sign-off.',
-    },
-  ],
-};
-
-export const PROJECT_PREFLIGHT_P2: DimensionDef<0 | 7 | 13 | 20> = {
-  code: 'P2',
-  name: 'Requirement Maturity & Boundary Definition',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Boundary Definition & Ambiguity Mitigation',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Quantified Acceptance Criteria',
-      description: 'Core functional boundaries explicitly mapped. All critical integrations defined with draft API contracts and NFR SLAs.',
-      criteria: 'Formal specification with Given-When-Then criteria; latency, throughput, and security SLAs signed.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Detailed User Story Epics',
-      description: 'Comprehensive functional backlog with clear user persona boundaries and agreed out-of-scope declarations.',
-      criteria: 'Jira/Azure DevOps epic backlog with mapped dependencies and signed business requirement sign-offs.',
-    },
-    {
-      value: 13,
-      level: 2,
-      label: 'Vague Functional Ambiguity',
-      description: 'Requirements written as high-level narrative statements ("seamless user onboarding") without objective criteria.',
-      criteria: 'High-level PRD with ambiguous metrics; statements containing "to be determined in sprint 1".',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Unbounded Conceptual Aspiration',
-      description: 'Project exists merely as an idea or pitch deck. Scope boundaries completely undefined; stakeholders disagree on goals.',
-      criteria: 'Documentation consists solely of executive presentations; zero functional boundary definitions.',
-    },
-  ],
-};
-
-export const PROJECT_PREFLIGHT_P3: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P3',
-  name: 'Budget Fidelity & Cost Estimation Model',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Parametric Cost Modeling & Bidding Rigor',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Independent Cost Estimate (ICE)',
-      description: 'Parametric cost modeling with bottom-up engineering validation and independent financial audit.',
-      criteria: 'Independent Cost Estimate (ICE) report prepared; vendor bids verified against market averages.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Structured Budget Model',
-      description: 'Standard estimation with verified vendor rate cards, infrastructure sizing models, and licensing audits.',
-      criteria: 'Cost model accounts for developer licenses, staging environments, and integration support costs.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Top-Down Capital Allocation',
-      description: 'Fixed funding envelope assigned by finance committee without architectural feasibility analysis.',
-      criteria: 'Scope forced to fit predetermined budget figure; critical non-functional testing descoped to meet price.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: "Winner's Curse Bidding",
-      description: 'Selection of lowest unvetted vendor bid with unrealistic cost assumptions to secure budget sign-off.',
-      criteria: 'Vendor won via aggressively underpriced bid; clear expectation of aggressive change order claims.',
-    },
-  ],
-};
-
-export const PROJECT_PREFLIGHT_P4: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P4',
-  name: 'Definition of Done & Verification Tooling',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Automated Quality Baselines & DoD',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Automated DoD Enforcement',
-      description: 'CI/CD test gates, automated regression, and security scanning pre-configured before sprint 1.',
-      criteria: 'Definition of Done includes automated code coverage (>80%), SonarQube quality gate, and vulnerability scan.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Documented Quality Standards',
-      description: 'Clear sign-off criteria and regression thresholds agreed between sponsor and engineering leads.',
-      criteria: 'Documented Definition of Ready (DoR) and Definition of Done (DoD) embedded in developer guidelines.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Informal Acceptance Gates',
-      description: 'Subjective manual sign-offs without automated verification tooling or baseline test environments.',
-      criteria: 'No test environments provisioned; quality assurance relies on manual tester walkthroughs.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Zero Verification Architecture',
-      description: 'No test strategy, no DoD; quality deferred until post-launch UAT or production cutover.',
-      criteria: 'Testing planned as a 4-week manual phase at the end of an 18-month waterfall cycle.',
-    },
-  ],
-};
-
-export const PROJECT_PREFLIGHT_P5: DimensionDef<0 | 5 | 10 | 15> = {
-  code: 'P5',
-  name: 'Dedicated Team & Resource Ring-Fencing',
-  category: 'del',
-  maxPoints: 15,
-  weightLabel: '15 pts',
-  focusArea: 'Resource Ring-Fencing vs Phantom Team Fallacy',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: '100% Dedicated Core Team',
-      description: 'Key architects and delivery leads ring-fenced exclusively for initiative duration.',
-      criteria: 'Named senior staff assigned 100% FTE; sponsor contractually guarantees zero operational poaching.',
-    },
-    {
-      value: 5,
-      level: 1,
-      label: 'Substantially Dedicated (>80%)',
-      description: 'Core team 80%+ dedicated with minimal operational maintenance overlap.',
-      criteria: 'Key contributors protected by formal SLA; backfill resources in place for routine support duties.',
-    },
-    {
-      value: 10,
-      level: 2,
-      label: 'Part-Time Allocation (<50%)',
-      description: 'Key contributors split across 3+ parallel enterprise programs with competing priorities.',
-      criteria: 'Core architect allocated at 25% FTE; delivery leads constantly pulled into operational outages.',
-    },
-    {
-      value: 15,
-      level: 3,
-      label: 'Phantom Team Fallacy',
-      description: 'Team not hired or allocated; staffing dependent on speculative vendor recruitment.',
-      criteria: 'Project kicked off without staff; critical roles unstaffed 60 days post-charter approval.',
-    },
-  ],
-};
-
-// B. IN-FLIGHT / LIVE DELIVERY (PrjLive O1–O5)
-export const PROJECT_LIVE_O1: DimensionDef<0 | 8 | 16 | 25> = {
+export const PROJECT_O1: DimensionDef<0 | 8 | 16 | 25> = {
   code: 'O1',
   name: 'Schedule Drift & Critical Path Delay',
   category: 'del',
@@ -497,8 +323,8 @@ export const PROJECT_LIVE_O1: DimensionDef<0 | 8 | 16 | 25> = {
     {
       value: 0,
       level: 0,
-      label: 'Milestones On or Ahead of Baseline',
-      description: 'Milestones on or ahead of critical path baseline; zero float degradation.',
+      label: 'Milestones On or Ahead of Critical Path',
+      description: 'Milestones on or ahead of critical path schedule baseline; zero float degradation.',
       criteria: 'All primary releases delivered within planned window; SPI >= 1.0; buffer intact.',
     },
     {
@@ -519,13 +345,13 @@ export const PROJECT_LIVE_O1: DimensionDef<0 | 8 | 16 | 25> = {
       value: 25,
       level: 3,
       label: 'Severe Schedule Collapse (>25%)',
-      description: 'Severe schedule collapse (>25% slip); critical path blocked indefinitely by unaddressed technical roadblocks.',
+      description: 'Severe schedule collapse (>25% slip); critical path blocked indefinitely by unaddressed roadblocks.',
       criteria: 'SPI < 0.75; launch target postponed repeatedly; release dates omitted from executive status reports.',
     },
   ],
 };
 
-export const PROJECT_LIVE_O2: DimensionDef<0 | 7 | 13 | 20> = {
+export const PROJECT_O2: DimensionDef<0 | 7 | 13 | 20> = {
   code: 'O2',
   name: 'Budget Burn Velocity vs. Earned Value',
   category: 'del',
@@ -564,7 +390,7 @@ export const PROJECT_LIVE_O2: DimensionDef<0 | 7 | 13 | 20> = {
   ],
 };
 
-export const PROJECT_LIVE_O3: DimensionDef<0 | 7 | 14 | 20> = {
+export const PROJECT_O3: DimensionDef<0 | 7 | 14 | 20> = {
   code: 'O3',
   name: 'Defect Density & Unplanned Regression',
   category: 'del',
@@ -603,7 +429,7 @@ export const PROJECT_LIVE_O3: DimensionDef<0 | 7 | 14 | 20> = {
   ],
 };
 
-export const PROJECT_LIVE_O4: DimensionDef<0 | 7 | 14 | 20> = {
+export const PROJECT_O4: DimensionDef<0 | 7 | 14 | 20> = {
   code: 'O4',
   name: 'Team Cognitive Load & Key-Person Risk',
   category: 'del',
@@ -642,7 +468,7 @@ export const PROJECT_LIVE_O4: DimensionDef<0 | 7 | 14 | 20> = {
   ],
 };
 
-export const PROJECT_LIVE_O5: DimensionDef<0 | 5 | 10 | 15> = {
+export const PROJECT_O5: DimensionDef<0 | 5 | 10 | 15> = {
   code: 'O5',
   name: 'Stakeholder Misalignment & Friction',
   category: 'del',
@@ -697,28 +523,28 @@ export const PRODUCT_G1: DimensionDef<0 | 8 | 16 | 25> = {
       value: 0,
       level: 0,
       label: 'Unified Outcome OKRs',
-      description: 'Unified outcome OKRs; executive buy-in for discovery pivots; value-driven roadmap.',
+      description: 'Unified outcome OKRs; executive buy-in for discovery pivots.',
       criteria: 'Company North Star Metric connects directly to daily squad sprint deliverables.',
     },
     {
       value: 8,
       level: 1,
       label: 'Clear Strategy with Minor Friction',
-      description: 'Clear strategy; quarterly roadmap reviews with minor stakeholder feature friction.',
+      description: 'Clear strategy; quarterly roadmap reviews with minor friction.',
       criteria: 'Roadmap balanced between strategic customer outcomes and stakeholder inputs.',
     },
     {
       value: 16,
       level: 2,
-      label: 'Sales-Driven Output Mandates',
-      description: 'Feature-output mandates from executive sales deals; conflicting cross-team priorities.',
+      label: 'Feature-Output Mandates from Sales',
+      description: 'Feature-output mandates from executive sales; conflicting priorities.',
       criteria: 'Roadmap is a Gantt chart of bespoke sales promises; discovery deprioritized.',
     },
     {
       value: 25,
       level: 3,
       label: 'HiPPO-Driven Roadmap',
-      description: "HiPPO-driven roadmap (Highest Paid Person's Opinion); zero discovery leeway; pure feature factory.",
+      description: "HiPPO-driven roadmap (Highest Paid Person's Opinion); zero discovery leeway.",
       criteria: '100% of backlog dictated top-down by executive decree; zero user validation.',
     },
   ],
@@ -736,28 +562,28 @@ export const PRODUCT_G2: DimensionDef<0 | 7 | 13 | 20> = {
       value: 0,
       level: 0,
       label: 'Venture-Style Metered Funding',
-      description: 'Venture-style metered funding based on validated customer traction milestones.',
+      description: 'Venture-style metered funding based on traction milestones.',
       criteria: 'Capital released in tranches upon proving retention and willingness-to-pay.',
     },
     {
       value: 7,
       level: 1,
       label: 'Semi-Annual Outcome Adjustments',
-      description: 'Semi-annual outcome-based budget adjustments with flexible headcount re-allocation.',
+      description: 'Semi-annual outcome-based budget adjustments.',
       criteria: 'Underperforming features descoped; capacity shifted to proven growth vectors.',
     },
     {
       value: 13,
       level: 2,
       label: 'Rigid Annual Capex Budgeting',
-      description: 'Rigid annual Capex budgeting; cannot pivot resources to winning product bets.',
+      description: 'Rigid annual Capex budgeting; cannot pivot resources to winning bets.',
       criteria: 'Squads locked into fixed annual budgets regardless of customer adoption metrics.',
     },
     {
       value: 20,
       level: 3,
       label: 'Sunk-Cost Fallacy Funding',
-      description: 'Sunk-cost fallacy funding; zombie initiatives starve high-growth bets of engineering talent.',
+      description: 'Sunk-cost fallacy funding; zombie initiatives starve high-growth bets.',
       criteria: 'Failed initiatives receive ongoing budget simply because millions were already invested.',
     },
   ],
@@ -775,28 +601,28 @@ export const PRODUCT_G3: DimensionDef<0 | 7 | 14 | 20> = {
       value: 0,
       level: 0,
       label: 'Autonomous Product Trio',
-      description: 'Autonomous Product Trio (PM + Design + Tech Lead) with full decision authority over solution space.',
+      description: 'Autonomous Product Trio (PM + Design + Tech Lead) with decision authority.',
       criteria: 'Trio interviews >= 1 customer weekly; rapid assumption tests before code commit.',
     },
     {
       value: 7,
       level: 1,
       label: 'Structured Discovery Cadence',
-      description: 'Structured discovery cadence; leadership reviews only strategic pivots and metrics.',
+      description: 'Structured discovery cadence; leadership reviews only strategic pivots.',
       criteria: 'Teams test hypotheses within agreed product guardrails with monthly reviews.',
     },
     {
       value: 14,
       level: 2,
       label: 'Trio Acts as Ticket-Takers',
-      description: 'Trio acts as ticket-takers; features and UI specifications pre-dictated by stakeholders.',
+      description: 'Trio acts as ticket-takers; features pre-dictated by stakeholders.',
       criteria: 'Product managers function as backlog administrators rather than strategic leaders.',
     },
     {
       value: 20,
       level: 3,
       label: 'Complete Lack of User Contact',
-      description: 'Complete lack of user contact; development proceeds entirely without customer validation.',
+      description: 'Complete lack of user contact; development without customer validation.',
       criteria: 'Engineers forbidden from contacting end-users; assumptions masquerade as validated facts.',
     },
   ],
@@ -814,28 +640,28 @@ export const PRODUCT_G4: DimensionDef<0 | 7 | 14 | 20> = {
       value: 0,
       level: 0,
       label: 'Dedicated 20%+ Tech Debt Capacity',
-      description: 'Dedicated 20%+ engineering capacity permanently reserved for tech debt & reliability.',
+      description: 'Dedicated 20%+ engineering capacity reserved for tech debt & reliability.',
       criteria: 'Refactoring tasks tracked in sprint boards; architecture evolves gracefully.',
     },
     {
       value: 7,
       level: 1,
       label: 'Continuous Refactoring Baked In',
-      description: 'Continuous refactoring baked into normal sprint cycles with steady debt reduction.',
+      description: 'Continuous refactoring baked into normal sprint cycles.',
       criteria: 'Tech debt treated as first-class backlog items alongside customer features.',
     },
     {
       value: 14,
       level: 2,
       label: 'Tech Debt Continuously Deprioritized',
-      description: 'Tech debt acknowledged in retro but continuously deprioritized for urgent sales features.',
+      description: 'Tech debt acknowledged but continuously deprioritized for sales features.',
       criteria: 'Deployment lead times growing; test coverage declining below acceptable limits.',
     },
     {
       value: 20,
       level: 3,
       label: 'Critical Architectural Bankruptcy',
-      description: 'Critical architectural bankruptcy; outages and severe performance drops during routine deployments.',
+      description: 'Critical architectural bankruptcy; outages during routine deployments.',
       criteria: 'Core platform unstable; developers spend >50% of time patching legacy vulnerabilities.',
     },
   ],
@@ -853,235 +679,38 @@ export const PRODUCT_G5: DimensionDef<0 | 5 | 10 | 15> = {
       value: 0,
       level: 0,
       label: 'Privacy-by-Design & Automated CI/CD',
-      description: 'Privacy-by-design & automated compliance checks in CI/CD pipeline.',
+      description: 'Privacy-by-design & automated compliance checks in CI/CD.',
       criteria: 'SOC2, GDPR, and data lineage checks enforced automatically on pull requests.',
     },
     {
       value: 5,
       level: 1,
       label: 'Standard Compliance Gate Pre-Release',
-      description: 'Standard legal/compliance gate prior to major releases with predictable sign-off times.',
+      description: 'Standard legal/compliance gate prior to major releases.',
       criteria: 'Privacy reviews completed within 5 business days with clear mitigation guidelines.',
     },
     {
       value: 10,
       level: 2,
       label: 'Manual Compliance Bottlenecks',
-      description: 'Manual compliance bottlenecks; fear-driven security reviews halting releases for weeks.',
+      description: 'Manual compliance bottlenecks; fear-driven security delays.',
       criteria: 'Releases held up by opaque security committees with shifting compliance goalposts.',
     },
     {
       value: 15,
       level: 3,
       label: 'Severe Compliance Blindspots',
-      description: 'Severe compliance blindspots; risk of legal/regulatory shutdown or data breach fines.',
+      description: 'Severe compliance blindspots; risk of legal/regulatory halt.',
       criteria: 'Customer PII unencrypted in test environments; zero regulatory audit readiness.',
     },
   ],
 };
 
 // =========================================================================
-// 4. DIGITAL PRODUCT MODE: PART 2 OPERATIONAL TRACTION & FLOW (PrdDel)
+// 4. DIGITAL PRODUCT MODE: PART 2 OPERATIONAL TRACTION & FLOW (PrdDel, P1–P5)
 // =========================================================================
 
-// A. PHASE 1: DISCOVERY & 0-TO-1 VALIDATION (P1–P5)
-export const PRODUCT_DISC_P1: DimensionDef<0 | 8 | 16 | 25> = {
-  code: 'P1',
-  name: 'Customer Discovery Velocity & Evidence Base',
-  category: 'del',
-  maxPoints: 25,
-  weightLabel: '25 pts',
-  focusArea: 'Discovery Interviews & Customer Evidence',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: '>5 User Discovery Sessions/Week',
-      description: '>5 user discovery sessions/week with structured insight synthesis and rapid hypothesis testing.',
-      criteria: 'Product Trio speaks with customers weekly; insights cataloged in continuous discovery tree.',
-    },
-    {
-      value: 8,
-      level: 1,
-      label: 'Regular Bi-Weekly Interviews',
-      description: 'Regular bi-weekly interviews; feedback directly shapes prototypes and roadmap prioritization.',
-      criteria: 'User feedback documented with clear opportunity-solution trees reviewed monthly.',
-    },
-    {
-      value: 16,
-      level: 2,
-      label: 'Sporadic Ad-Hoc Interviews',
-      description: 'Sporadic ad-hoc interviews; validation happens only after code is already built and deployed.',
-      criteria: 'Interviews conducted once a quarter; team relies on internal proxies rather than real users.',
-    },
-    {
-      value: 25,
-      level: 3,
-      label: 'Zero Customer Contact',
-      description: 'Zero customer contact; product built strictly on internal leadership assumptions and guesses.',
-      criteria: 'No external users have seen prototypes; team building full-stack software blindly.',
-    },
-  ],
-};
-
-export const PRODUCT_DISC_P2: DimensionDef<0 | 7 | 13 | 20> = {
-  code: 'P2',
-  name: 'Experiment Cycle & Pivot Latency',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Hypothesis Testing Speed & Pivot Agility',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: '<1 Week Idea to Validated Test',
-      description: '<1 week from prototype hypothesis to validated test result with real prospective users.',
-      criteria: 'Lightweight smoke tests, landing page tests, or clickable prototypes tested weekly.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: '2-Week Validation Cycles',
-      description: '2-week validation cycles matching agile sprints with structured quantitative results.',
-      criteria: 'Every major feature assumption backed by an empirical test before production coding begins.',
-    },
-    {
-      value: 13,
-      level: 2,
-      label: '4–6 Week Concept Delays',
-      description: '4–6 week delays to test simple concept validations due to stakeholder sign-off friction.',
-      criteria: 'Hypotheses languish in design committees; slow feedback loops cause engineering idle time.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Inability to Pivot / Locked Build',
-      description: 'Inability to pivot; teams locked into multi-month build without interim checkpoints.',
-      criteria: 'Management refuses to alter course even when early validation tests fail completely.',
-    },
-  ],
-};
-
-export const PRODUCT_DISC_P3: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P3',
-  name: 'Problem-Solution Fit Signal',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Customer Demand Urgency & Pain Severity',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Strong Pull & Urgent Demand',
-      description: 'Strong pull; pilot users actively demand early access and express acute urgency to solve pain.',
-      criteria: 'Users offer letters of intent, pilot prepayments, or unprompted referrals to peers.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Identifiable Pain Point Confirmed',
-      description: 'Identifiable pain point confirmed; moderate user enthusiasm with willingness to test betas.',
-      criteria: 'Target users acknowledge high frequency of problem and engage regularly with early prototypes.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Lukewarm Conceptual Interest',
-      description: 'Lukewarm engagement; users express conceptual interest in interviews but do not re-engage.',
-      criteria: 'Pilots stall; users ignore follow-up scheduling and fail to complete test onboarding tasks.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Total Market Apathy',
-      description: 'Total market apathy; target users do not recognize or experience the problem being solved.',
-      criteria: 'Customer acquisition conversion near zero; prospects state problem is non-existent or trivial.',
-    },
-  ],
-};
-
-export const PRODUCT_DISC_P4: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P4',
-  name: 'Prototype Fidelity & Technical Waste',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Frugal Experimentation vs Over-Engineering',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Low-Code / Clickable Smoke Tests',
-      description: 'Low-code / Figma / clickable smoke tests before committing production engineering resources.',
-      criteria: 'Zero production code written until demand validation and willingness-to-pay are confirmed.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Lightweight Throwaway Prototypes',
-      description: 'Lightweight throwaway prototypes designed to answer specific high-risk assumptions.',
-      criteria: 'Prototypes explicitly built with minimal architecture and discarded after validation test.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Over-Architected Full-Stack Builds',
-      description: 'Over-architected full-stack builds for unvalidated hypotheses; wasted development time.',
-      criteria: 'Engineers spend weeks designing distributed databases for features that users reject on day 1.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Enterprise Infrastructure Prematurely Built',
-      description: 'Enterprise infrastructure built before acquiring a single validated user or active prospect.',
-      criteria: 'Months spent on multi-region Kubernetes clusters and microservices for an unproven concept.',
-    },
-  ],
-};
-
-export const PRODUCT_DISC_P5: DimensionDef<0 | 5 | 10 | 15> = {
-  code: 'P5',
-  name: 'Team Validation Alignment',
-  category: 'del',
-  maxPoints: 15,
-  weightLabel: '15 pts',
-  focusArea: 'Cross-Functional Discovery Clarity',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Unified Trio Clarity on Success',
-      description: 'Unified Trio clarity on what constitutes a successful test and unambiguous kill-criteria.',
-      criteria: 'Product, Design, and Engineering celebrate invalidating bad ideas quickly and pivot together.',
-    },
-    {
-      value: 5,
-      level: 1,
-      label: 'Minor Metric Debates Resolved Fast',
-      description: 'Minor debates on metrics, resolved quickly via empirical user tests and shared session recordings.',
-      criteria: 'Shared customer interview recordings reviewed weekly across the entire squad.',
-    },
-    {
-      value: 10,
-      level: 2,
-      label: 'Disagreement on Problem to Solve',
-      description: 'Disagreement between Product, Design, and Tech on what core problem to solve first.',
-      criteria: 'Siloed debates without customer data; teams pull in different directions on MVP scope.',
-    },
-    {
-      value: 15,
-      level: 3,
-      label: 'Siloed Teams & Guesswork',
-      description: 'Siloed teams; engineering builds while product team is still guessing basic customer requirements.',
-      criteria: 'Zero cross-functional alignment; developers frustrated by constant scope redesigns.',
-    },
-  ],
-};
-
-// B. PHASE 2: PRODUCT-MARKET FIT (PMF) & RETENTION (P1–P5)
-export const PRODUCT_PMF_P1: DimensionDef<0 | 8 | 16 | 25> = {
+export const PRODUCT_P1: DimensionDef<0 | 8 | 16 | 25> = {
   code: 'P1',
   name: 'Cohort Retention & Churn Dynamics',
   category: 'del',
@@ -1093,230 +722,34 @@ export const PRODUCT_PMF_P1: DimensionDef<0 | 8 | 16 | 25> = {
       value: 0,
       level: 0,
       label: 'Flattening / Smiling Retention Curve',
-      description: 'Flattening / smiling retention curve; net negative revenue churn with organic expansion.',
+      description: 'Flattening/smiling retention curve; net negative revenue churn.',
       criteria: 'Cohort retention stabilizes parallel to x-axis at >40% by month 3; net revenue retention >110%.',
     },
     {
       value: 8,
       level: 1,
-      label: 'Stable Retention Meeting Baseline',
-      description: 'Stable retention meeting B2B/B2C SaaS benchmark; churn is manageable and predictable.',
+      label: 'Stable Retention Matching Baseline',
+      description: 'Stable retention matching industry baseline; manageable churn.',
       criteria: 'Monthly logo churn <2.5%; customer renewals predictable with positive expansion balance.',
     },
     {
       value: 16,
       level: 2,
       label: 'Downward Sloping Retention',
-      description: 'Downward sloping retention; high acquisition spend masking a catastrophic leaky bucket.',
+      description: 'Downward retention slope; leaky-bucket growth masked by marketing.',
       criteria: 'Retention curve trends continuously toward zero; monthly logo churn 3–5%.',
     },
     {
       value: 25,
       level: 3,
-      label: 'Immediate Drop-Off (>5% Churn)',
-      description: 'Immediate drop-off; >5% monthly logo churn; high abandonment within first 7 days.',
+      label: 'Catastrophic Churn (>5% Monthly)',
+      description: 'Catastrophic churn (>5% monthly logo churn); users abandon after onboarding.',
       criteria: 'Over 80% of newly acquired cohorts abandon the product before completing month 1.',
     },
   ],
 };
 
-export const PRODUCT_PMF_P2: DimensionDef<0 | 7 | 13 | 20> = {
-  code: 'P2',
-  name: 'Core Funnel Activation Rate',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Time-to-Value & Aha Moment Velocity',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: '>60% Activation to "Aha!" Moment',
-      description: '>60% onboarding completion to "Aha!" moment within first session or initial 48 hours.',
-      criteria: 'Time-to-value < 15 minutes; self-serve friction virtually non-existent.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Industry Standard Activation (40-60%)',
-      description: 'Industry standard activation; self-serve friction minimal; clear onboarding guidance.',
-      criteria: 'Most signups complete initial setup and realize core value within first week.',
-    },
-    {
-      value: 13,
-      level: 2,
-      label: 'Steep Onboarding Drop-Offs',
-      description: 'Steep onboarding drop-offs; requires manual sales or customer success intervention to activate.',
-      criteria: '<25% of signups complete onboarding without direct human hand-holding.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Broken Activation Funnel (<15%)',
-      description: 'Broken activation funnel; <15% of signups ever reach the core value proposition.',
-      criteria: 'Complex setup, confusing configurations, and high friction cause immediate user bounce.',
-    },
-  ],
-};
-
-export const PRODUCT_PMF_P3: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P3',
-  name: 'Value Stickiness & Engagement Depth',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'DAU/WAU Ratios & Habit Formation',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'DAU/WAU >50% (Indispensable Tool)',
-      description: 'Daily/Weekly Active User ratio (DAU/WAU) >50%; indispensable workflow utility.',
-      criteria: 'Users log in multiple times daily; product is a mission-critical system of record or engagement.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Consistent Weekly Utility',
-      description: 'Consistent weekly utility; active core user group relies on product for recurring tasks.',
-      criteria: 'DAU/WAU ratio 30–49%; dependable recurring workflow usage across customer segments.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Shelfware Tendency (Monthly Logins)',
-      description: 'Shelfware tendency; users log in once or twice a month at most with declining engagement.',
-      criteria: 'DAU/WAU ratio <20%; product viewed as non-essential optional utility.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Ghost Product (Forgotten Accounts)',
-      description: 'Ghost product; users forget they have licenses or accounts; zero habitual workflow.',
-      criteria: 'Zero active engagement; customer accounts go dormant for 60+ consecutive days.',
-    },
-  ],
-};
-
-export const PRODUCT_PMF_P4: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P4',
-  name: 'Feature Usage Concentration vs. Bloat',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Pareto Feature Distribution & Code Simplicity',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: '80% Users on Top 3 Core Features',
-      description: '80% of active users utilize the top 3 core features; ruthless product simplification.',
-      criteria: 'Laser focus on core value loop; low-value legacy features pruned systematically.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Balanced Feature Spread',
-      description: 'Balanced feature spread with scheduled pruning of dead code and unused settings.',
-      criteria: 'Core features dominate usage; secondary features add clear specialized value.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'Cluttered UI & One-Off Custom Features',
-      description: 'Cluttered UI; custom feature requests built for one-off sales prospects cluttering navigation.',
-      criteria: 'Product team building features used by only 1 client; UI navigation becoming fragmented.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Massive Feature Sprawl (>70% Dead)',
-      description: 'Massive feature sprawl; >70% of built code rarely or never used by active customers.',
-      criteria: 'Codebase choked with dead features; users overwhelmed by cluttered settings and menus.',
-    },
-  ],
-};
-
-export const PRODUCT_PMF_P5: DimensionDef<0 | 5 | 10 | 15> = {
-  code: 'P5',
-  name: 'User Friction & Organic Referral',
-  category: 'del',
-  maxPoints: 15,
-  weightLabel: '15 pts',
-  focusArea: 'Net Promoter Score & Word-of-Mouth Virality',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'High NPS (>60) & Organic Virality',
-      description: 'High NPS (>60); positive word-of-mouth referral loops driving inbound customer growth.',
-      criteria: 'K-factor > 0.4; customers actively write public reviews and recommend tool to peers.',
-    },
-    {
-      value: 5,
-      level: 1,
-      label: 'Healthy CSAT & Low Ticket Volume',
-      description: 'Healthy CSAT; standard support ticket volume; positive overall user sentiment.',
-      criteria: 'NPS 30–59; customer tickets handled efficiently without recurring usability complaints.',
-    },
-    {
-      value: 10,
-      level: 2,
-      label: 'Chronic Usability Complaints',
-      description: 'Chronic support tickets regarding usability barriers, unexpected bugs, and slow response times.',
-      criteria: 'NPS 0–29; users report frequent frustration with routine workflows.',
-    },
-    {
-      value: 15,
-      level: 3,
-      label: 'Hostile Sentiment & Competitor Migration',
-      description: 'Hostile user sentiment; customers actively seeking alternatives and complaining publicly.',
-      criteria: 'Negative NPS (<0); customers publicly warning others not to adopt platform.',
-    },
-  ],
-};
-
-// C. PHASE 3: SCALE & EXPANSION (P1–P5)
-export const PRODUCT_SCALE_P1: DimensionDef<0 | 8 | 16 | 25> = {
-  code: 'P1',
-  name: 'Unit Economics & Capital Efficiency (LTV/CAC)',
-  category: 'del',
-  maxPoints: 25,
-  weightLabel: '25 pts',
-  focusArea: 'LTV/CAC Ratio & Capital Payback Horizon',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'LTV/CAC > 3.5 (Payback < 12 Mos)',
-      description: 'LTV/CAC > 3.5; payback period < 12 months; highly sustainable unit economics.',
-      criteria: 'Gross software margin >=80%; expansion revenue offsets all customer churn.',
-    },
-    {
-      value: 8,
-      level: 1,
-      label: 'LTV/CAC 2.5–3.0 (Healthy Growth)',
-      description: 'LTV/CAC 2.5–3.0; sustainable unit economics supported by predictable inbound growth.',
-      criteria: 'Payback period 12–18 months; software gross margin 70–79%.',
-    },
-    {
-      value: 16,
-      level: 2,
-      label: 'LTV/CAC < 1.5 (Margin Degradation)',
-      description: 'LTV/CAC < 1.5; acquisition costs eating all gross margin; paid marketing dependency.',
-      criteria: 'Payback period >24 months; increasing churn eroding customer lifetime value.',
-    },
-    {
-      value: 25,
-      level: 3,
-      label: 'Negative Gross Margins',
-      description: 'Negative margins; business loses money on every incremental user scaled.',
-      criteria: 'Cloud hosting and customer support costs exceed subscription revenue per account.',
-    },
-  ],
-};
-
-export const PRODUCT_SCALE_P2: DimensionDef<0 | 7 | 13 | 20> = {
+export const PRODUCT_P2: DimensionDef<0 | 7 | 13 | 20> = {
   code: 'P2',
   name: 'Cycle Time from Discovery to Value Release',
   category: 'del',
@@ -1328,36 +761,75 @@ export const PRODUCT_SCALE_P2: DimensionDef<0 | 7 | 13 | 20> = {
       value: 0,
       level: 0,
       label: 'Continuous Deployment (< 2 Weeks)',
-      description: 'Continuous deployment; idea to production telemetry < 2 weeks via automated canary pipelines.',
+      description: 'Continuous deployment; idea-to-customer feedback in < 2 weeks.',
       criteria: 'DORA lead time for changes < 1 day; deployment frequency multiple times per day.',
     },
     {
       value: 7,
       level: 1,
-      label: 'Bi-Weekly Predictable Releases',
-      description: 'Bi-weekly predictable releases with quantitative telemetry feedback loops.',
+      label: 'Bi-Weekly Releases with Telemetry',
+      description: 'Bi-weekly releases with quantitative telemetry feedback.',
       criteria: 'Lead time for changes 1–2 weeks; automated test suites and canary deployments active.',
     },
     {
       value: 13,
       level: 2,
-      label: '2–3 Month Release Batches',
-      description: '2–3 month release batches; manual QA bottlenecks; slow customer feedback.',
+      label: '2-3 Month Release Cycles',
+      description: '2-3 month release cycles; batch deployments; slow feedback loops.',
       criteria: 'Lead time for changes 1–3 months; deployments bundled into large quarterly trains.',
     },
     {
       value: 20,
       level: 3,
       label: 'Feature Factory Stalemate (>6 Mos)',
-      description: 'Feature factory stalemate; releases take >6 months with deployment panic and CAB reviews.',
+      description: 'Feature factory stalemate; releases take >6 months with zero feedback.',
       criteria: 'Deployments require change advisory board approvals, freezes, and multi-week rollbacks.',
     },
   ],
 };
 
-export const PRODUCT_SCALE_P3: DimensionDef<0 | 7 | 14 | 20> = {
+export const PRODUCT_P3: DimensionDef<0 | 7 | 14 | 20> = {
   code: 'P3',
-  name: 'Telemetry & Quantitative Observability',
+  name: 'Unit Economics & Capital Efficiency (LTV/CAC)',
+  category: 'del',
+  maxPoints: 20,
+  weightLabel: '20 pts',
+  focusArea: 'LTV/CAC Ratio & Capital Payback Horizon',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'LTV/CAC > 3.5 (Payback < 12 Mos)',
+      description: 'LTV/CAC > 3.5; payback period < 12 months.',
+      criteria: 'Gross software margin >=80%; expansion revenue offsets all customer churn.',
+    },
+    {
+      value: 7,
+      level: 1,
+      label: 'LTV/CAC ~ 2.5–3.0 (Sustainable)',
+      description: 'LTV/CAC ~ 2.5–3.0; sustainable unit economics.',
+      criteria: 'Payback period 12–18 months; software gross margin 70–79%.',
+    },
+    {
+      value: 14,
+      level: 2,
+      label: 'LTV/CAC < 1.5 (Margin Degradation)',
+      description: 'LTV/CAC < 1.5; acquisition costs eating operational margin.',
+      criteria: 'Payback period >24 months; increasing churn eroding customer lifetime value.',
+    },
+    {
+      value: 20,
+      level: 3,
+      label: 'Negative Gross Margins',
+      description: 'Negative gross margins; product loses money on every incremental user.',
+      criteria: 'Cloud hosting and customer support costs exceed subscription revenue per account.',
+    },
+  ],
+};
+
+export const PRODUCT_P4: DimensionDef<0 | 7 | 14 | 20> = {
+  code: 'P4',
+  name: 'Product Telemetry & Quantitative Observability',
   category: 'del',
   maxPoints: 20,
   weightLabel: '20 pts',
@@ -1367,107 +839,68 @@ export const PRODUCT_SCALE_P3: DimensionDef<0 | 7 | 14 | 20> = {
       value: 0,
       level: 0,
       label: 'Complete Event Telemetry (Revenue-Tied)',
-      description: 'Complete event tracking (Mixpanel/PostHog/Datadog) explicitly tied to revenue and active retention.',
+      description: 'Complete event telemetry (Mixpanel/PostHog/Datadog) tied to business metrics.',
       criteria: 'Real-time cohort retention dashboards, conversion funnels, and error telemetry active.',
     },
     {
       value: 7,
       level: 1,
-      label: 'Standard Analytics on Core Workflows',
-      description: 'Standard analytics on core workflows; qualitative cohort reviews conducted monthly.',
+      label: 'Standard Funnel Analytics',
+      description: 'Standard analytics on core funnels; qualitative interviews regular.',
       criteria: 'Core onboarding and activation events tracked with monthly behavioral reviews.',
     },
     {
       value: 14,
       level: 2,
       label: 'Gaps in Funnel Tracking',
-      description: 'Gaps in funnel tracking; team relies on anecdotal stakeholder feedback for decisions.',
+      description: 'Gaps in funnel tracking; decisions based on anecdotal feedback.',
       criteria: 'Product team cannot answer core DAU/MAU ratios or exact drop-off steps in onboarding.',
     },
     {
       value: 20,
       level: 3,
       label: 'Blind Cockpit (Zero Telemetry)',
-      description: 'Blind cockpit; no telemetry on user behavior; crashes and drop-offs completely unmonitored.',
+      description: 'Blind cockpit; no telemetry on user behavior; crashes unmonitored.',
       criteria: 'Zero product analytics installed; team relies on user support tickets to discover outages.',
     },
   ],
 };
 
-export const PRODUCT_SCALE_P4: DimensionDef<0 | 7 | 14 | 20> = {
-  code: 'P4',
-  name: 'Cross-Team Cognitive Load & Debt Coupling',
-  category: 'del',
-  maxPoints: 20,
-  weightLabel: '20 pts',
-  focusArea: 'Stream-Aligned Architecture & Squad Independence',
-  options: [
-    {
-      value: 0,
-      level: 0,
-      label: 'Modular Stream-Aligned Squads',
-      description: 'Modular stream-aligned teams; clean bounded APIs; zero cross-squad blocking tickets.',
-      criteria: 'Lead time from commit to prod < 2 hours; independent squad deployment without coordination.',
-    },
-    {
-      value: 7,
-      level: 1,
-      label: 'Moderate Dependency Coordination',
-      description: 'Moderate dependency coordination; dependencies resolved cleanly within sprint boundaries.',
-      criteria: 'Cross-team blockers resolved within 2 business days; clear team API ownership contracts.',
-    },
-    {
-      value: 14,
-      level: 2,
-      label: 'High Cognitive Load & Monolith Locks',
-      description: 'High cognitive load; teams blocked by shared monolith, schema locks, and legacy service delays.',
-      criteria: 'Cross-team dependency blockers logged in >40% of sprint tasks; release coordination meetings.',
-    },
-    {
-      value: 20,
-      level: 3,
-      label: 'Organizational Gridlock & Chaos',
-      description: 'Organizational gridlock; cross-team dependency chaos; releases freeze across all squads.',
-      criteria: 'Developers work on 4+ unrelated codebases weekly; squad velocity drops to near zero.',
-    },
-  ],
-};
-
-export const PRODUCT_SCALE_P5: DimensionDef<0 | 5 | 10 | 15> = {
+export const PRODUCT_P5: DimensionDef<0 | 5 | 10 | 15> = {
   code: 'P5',
-  name: 'Platform Scalability & Incident Fatigue',
+  name: 'Team Flow & Cognitive Context Switching',
   category: 'del',
   maxPoints: 15,
   weightLabel: '15 pts',
-  focusArea: 'SRE Availability & Chaos Resilience',
+  focusArea: 'Stream-Aligned Architecture & Squad Focus',
   options: [
     {
       value: 0,
       level: 0,
-      label: '99.95%+ Uptime & Multi-Region Auto-Scale',
-      description: '99.95%+ uptime; auto-scaling multi-region; proactive chaos engineering and automated failovers.',
-      criteria: 'System availability >= 99.95%; MTTR < 15 minutes; zero manual scaling interventions.',
+      label: 'Deep Work Focus (1 Initiative)',
+      description: 'Deep work focus; single product initiative per engineer.',
+      criteria: 'Lead time from commit to prod < 2 hours; independent squad deployment without coordination.',
     },
     {
       value: 5,
       level: 1,
-      label: 'Stable Cloud Infrastructure',
-      description: 'Stable cloud infrastructure; minor latency spikes during peak loads without service outage.',
-      criteria: 'System availability 99.90–99.94%; MTTR < 1 hour; predictable scaling profiles.',
+      label: 'Manageable Multitasking (Max 2)',
+      description: 'Manageable multitasking (max 2 parallel initiatives).',
+      criteria: 'Cross-team blockers resolved within 2 business days; clear team API ownership contracts.',
     },
     {
       value: 10,
       level: 2,
-      label: 'Chronic Performance Degradation',
-      description: 'Chronic performance degradation; frequent manual server scaling interventions during peaks.',
-      criteria: 'System availability 99.50–99.89%; MTTR 1–4 hours; regular database locks.',
+      label: 'Chronic Context Switching',
+      description: 'Chronic context switching; teams split across multiple clients/projects.',
+      criteria: 'Cross-team dependency blockers logged in >40% of sprint tasks; release coordination meetings.',
     },
     {
       value: 15,
       level: 3,
-      label: 'Critical Outage Blackouts & Alert Fatigue',
-      description: 'Critical outage blackouts; alert fatigue; SLA breach penalties from enterprise customers.',
-      criteria: 'System availability < 99.50%; MTTR > 4 hours; major production outages monthly.',
+      label: 'Severe Burnout & Delivery Paralysis',
+      description: 'Severe burnout; key engineer departures; delivery paralysis.',
+      criteria: 'Developers work on 4+ unrelated codebases weekly; squad velocity drops to near zero.',
     },
   ],
 };
@@ -1485,57 +918,14 @@ export function getDimensionsForEvaluation(
     if (category === 'gov') {
       return [PROJECT_D1, PROJECT_D2, PROJECT_D3, PROJECT_D4, PROJECT_D5];
     }
-    // Del
-    if (phaseId === 'preflight') {
-      return [
-        PROJECT_PREFLIGHT_P1,
-        PROJECT_PREFLIGHT_P2,
-        PROJECT_PREFLIGHT_P3,
-        PROJECT_PREFLIGHT_P4,
-        PROJECT_PREFLIGHT_P5,
-      ];
-    }
-    return [
-      PROJECT_LIVE_O1,
-      PROJECT_LIVE_O2,
-      PROJECT_LIVE_O3,
-      PROJECT_LIVE_O4,
-      PROJECT_LIVE_O5,
-    ];
+    return [PROJECT_O1, PROJECT_O2, PROJECT_O3, PROJECT_O4, PROJECT_O5];
   }
 
   // Product Mode
   if (category === 'gov') {
     return [PRODUCT_G1, PRODUCT_G2, PRODUCT_G3, PRODUCT_G4, PRODUCT_G5];
   }
-
-  // Del
-  if (phaseId === 'discovery') {
-    return [
-      PRODUCT_DISC_P1,
-      PRODUCT_DISC_P2,
-      PRODUCT_DISC_P3,
-      PRODUCT_DISC_P4,
-      PRODUCT_DISC_P5,
-    ];
-  }
-  if (phaseId === 'pmf') {
-    return [
-      PRODUCT_PMF_P1,
-      PRODUCT_PMF_P2,
-      PRODUCT_PMF_P3,
-      PRODUCT_PMF_P4,
-      PRODUCT_PMF_P5,
-    ];
-  }
-  // scale
-  return [
-    PRODUCT_SCALE_P1,
-    PRODUCT_SCALE_P2,
-    PRODUCT_SCALE_P3,
-    PRODUCT_SCALE_P4,
-    PRODUCT_SCALE_P5,
-  ];
+  return [PRODUCT_P1, PRODUCT_P2, PRODUCT_P3, PRODUCT_P4, PRODUCT_P5];
 }
 
 // =========================================================================
@@ -1733,58 +1123,22 @@ export function calculateDualModeDGRF(
       },
     };
 
-    const phaseObj = PROJECT_PHASES.find((p) => p.id === phaseId) || PROJECT_PHASES[1];
+    const phaseObj = PROJECT_PHASES.find((p) => p.id === phaseId) || PROJECT_PHASES[2];
 
     const bufferActive =
       (totalGov >= 40 && totalGov <= 60) || (totalDel >= 40 && totalDel <= 60);
 
-    const isPreflight = phaseObj.id === 'preflight';
     const dimensionBreakdown: DimensionScoreItem[] = [
       { code: 'D1', name: 'Authority', category: 'gov', value: projectScores.d1, max: 25, normPercent: (projectScores.d1 / 25) * 100 },
       { code: 'D2', name: 'Procurement', category: 'gov', value: projectScores.d2, max: 20, normPercent: (projectScores.d2 / 20) * 100 },
       { code: 'D3', name: 'Scope Control', category: 'gov', value: projectScores.d3, max: 20, normPercent: (projectScores.d3 / 20) * 100 },
       { code: 'D4', name: 'Contingency', category: 'gov', value: projectScores.d4, max: 20, normPercent: (projectScores.d4 / 20) * 100 },
       { code: 'D5', name: 'Architecture', category: 'gov', value: projectScores.d5, max: 15, normPercent: (projectScores.d5 / 15) * 100 },
-      {
-        code: isPreflight ? 'P1' : 'O1',
-        name: isPreflight ? 'Deadline Rigor' : 'Schedule Drift',
-        category: 'del',
-        value: projectScores.o1,
-        max: 25,
-        normPercent: (projectScores.o1 / 25) * 100,
-      },
-      {
-        code: isPreflight ? 'P2' : 'O2',
-        name: isPreflight ? 'Req Boundaries' : 'Burn Velocity',
-        category: 'del',
-        value: projectScores.o2,
-        max: 20,
-        normPercent: (projectScores.o2 / 20) * 100,
-      },
-      {
-        code: isPreflight ? 'P3' : 'O3',
-        name: isPreflight ? 'Budget Model' : 'Defect Churn',
-        category: 'del',
-        value: projectScores.o3,
-        max: 20,
-        normPercent: (projectScores.o3 / 20) * 100,
-      },
-      {
-        code: isPreflight ? 'P4' : 'O4',
-        name: isPreflight ? 'DoD Tooling' : 'Cognitive Load',
-        category: 'del',
-        value: projectScores.o4,
-        max: 20,
-        normPercent: (projectScores.o4 / 20) * 100,
-      },
-      {
-        code: isPreflight ? 'P5' : 'O5',
-        name: isPreflight ? 'Resource Ring-Fence' : 'Stakeholder Trust',
-        category: 'del',
-        value: projectScores.o5,
-        max: 15,
-        normPercent: (projectScores.o5 / 15) * 100,
-      },
+      { code: 'O1', name: 'Schedule Drift', category: 'del', value: projectScores.o1, max: 25, normPercent: (projectScores.o1 / 25) * 100 },
+      { code: 'O2', name: 'Burn Velocity', category: 'del', value: projectScores.o2, max: 20, normPercent: (projectScores.o2 / 20) * 100 },
+      { code: 'O3', name: 'Defect Churn', category: 'del', value: projectScores.o3, max: 20, normPercent: (projectScores.o3 / 20) * 100 },
+      { code: 'O4', name: 'Cognitive Load', category: 'del', value: projectScores.o4, max: 20, normPercent: (projectScores.o4 / 20) * 100 },
+      { code: 'O5', name: 'Friction', category: 'del', value: projectScores.o5, max: 15, normPercent: (projectScores.o5 / 15) * 100 },
     ];
 
     return {
@@ -1792,9 +1146,7 @@ export function calculateDualModeDGRF(
       phase: phaseObj.id,
       phaseName: phaseObj.name,
       govAxisName: 'Structural Governance (PrjGov)',
-      delAxisName: isPreflight
-        ? 'Pre-Flight Readiness (PrjPreFlight)'
-        : 'Operational Delivery (PrjDel)',
+      delAxisName: 'Operational Delivery (PrjDel)',
       rawGov,
       govPenalty,
       totalGov,
@@ -1814,9 +1166,7 @@ export function calculateDualModeDGRF(
       },
       dimensionBreakdown,
       immediate72HourReset: {
-        title: isPreflight
-          ? 'Project Pre-Flight 72-Hour Gate Intervention'
-          : 'Project Governance 72-Hour Reset Directive',
+        title: 'Project Governance 72-Hour Reset Directive',
         action:
           qId === 'Q1'
             ? 'Issue immediate 72-Hour Capital Freeze & dissolve multi-stakeholder consensus committee.'
@@ -1856,35 +1206,16 @@ export function calculateDualModeDGRF(
     productScores.p4 +
     productScores.p5;
 
-  const phaseObj = PRODUCT_PHASES.find((p) => p.id === phaseId) || PRODUCT_PHASES[0];
+  const phaseObj = PRODUCT_PHASES.find((p) => p.id === phaseId) || PRODUCT_PHASES[1];
 
-  // Dynamic Product Penalty Engine based on active Phase:
-  let penaltyActive = false;
-  let penaltyMessage: string | null = null;
-
-  if (phaseObj.id === 'discovery') {
-    penaltyActive = productScores.p1 === 25 && productScores.p3 >= 14;
-    if (penaltyActive) {
-      penaltyMessage =
-        'P1=25 (Zero Customer Contact) combined with P3>=14 (Market Apathy) activates the +12 Discovery Failure Penalty on PrdDel.';
-    }
-  } else if (phaseObj.id === 'pmf') {
-    penaltyActive = productScores.p1 === 25 && productScores.p4 >= 14;
-    if (penaltyActive) {
-      penaltyMessage =
-        'P1=25 (Catastrophic Churn) combined with P4>=14 (Massive Feature Sprawl) triggers the +12 Blind Leaky Bucket Penalty on PrdDel.';
-    }
-  } else {
-    // scale
-    penaltyActive = productScores.p1 === 25 && productScores.p3 >= 14;
-    if (penaltyActive) {
-      penaltyMessage =
-        'P1=25 (Negative Margins / Capital Burn) combined with P3>=14 (Blind Telemetry) triggers the +12 Scale Collapse Penalty on PrdDel.';
-    }
-  }
-
+  // Product Penalty Engine:
+  // If (P1 === 25 && P4 >= 14) { PrdDel = Math.min(100, rawPrdDel + 12); } // Blind Leaky Bucket Penalty
+  const penaltyActive = productScores.p1 === 25 && productScores.p4 >= 14;
   const delPenalty = penaltyActive ? 12 : 0;
   const totalDel = Math.min(100, rawDel + delPenalty);
+  const penaltyMessage = penaltyActive
+    ? 'P1=25 (Catastrophic Churn) combined with P4>=14 (Blind Telemetry) triggers the +12 Blind Leaky Bucket Penalty on PrdDel.'
+    : null;
 
   // Quadrant logic
   let qId: 'Q1' | 'Q2' | 'Q3' | 'Q4' = 'Q3';
@@ -1944,45 +1275,17 @@ export function calculateDualModeDGRF(
   const bufferActive =
     (totalGov >= 40 && totalGov <= 60) || (totalDel >= 40 && totalDel <= 60);
 
-  // Dynamic names per product phase for radar
-  let p1Name = 'Retention';
-  let p2Name = 'Cycle Time';
-  let p3Name = 'Unit Econ';
-  let p4Name = 'Telemetry';
-  let p5Name = 'Flow';
-
-  if (phaseObj.id === 'discovery') {
-    p1Name = 'Discovery Vel';
-    p2Name = 'Pivot Latency';
-    p3Name = 'Fit Signal';
-    p4Name = 'Prototype Fid';
-    p5Name = 'Trio Alignment';
-  } else if (phaseObj.id === 'pmf') {
-    p1Name = 'Cohort Churn';
-    p2Name = 'Activation';
-    p3Name = 'Stickiness';
-    p4Name = 'Feature Focus';
-    p5Name = 'Referral';
-  } else {
-    // scale
-    p1Name = 'Unit Econ (CAC)';
-    p2Name = 'Release Cycle';
-    p3Name = 'Telemetry';
-    p4Name = 'Cognitive Load';
-    p5Name = 'Scalability';
-  }
-
   const dimensionBreakdown: DimensionScoreItem[] = [
     { code: 'G1', name: 'Vision', category: 'gov', value: productScores.g1, max: 25, normPercent: (productScores.g1 / 25) * 100 },
     { code: 'G2', name: 'Capital', category: 'gov', value: productScores.g2, max: 20, normPercent: (productScores.g2 / 20) * 100 },
     { code: 'G3', name: 'Autonomy', category: 'gov', value: productScores.g3, max: 20, normPercent: (productScores.g3 / 20) * 100 },
     { code: 'G4', name: 'Tech Debt', category: 'gov', value: productScores.g4, max: 20, normPercent: (productScores.g4 / 20) * 100 },
     { code: 'G5', name: 'Compliance', category: 'gov', value: productScores.g5, max: 15, normPercent: (productScores.g5 / 15) * 100 },
-    { code: 'P1', name: p1Name, category: 'del', value: productScores.p1, max: 25, normPercent: (productScores.p1 / 25) * 100 },
-    { code: 'P2', name: p2Name, category: 'del', value: productScores.p2, max: 20, normPercent: (productScores.p2 / 20) * 100 },
-    { code: 'P3', name: p3Name, category: 'del', value: productScores.p3, max: 20, normPercent: (productScores.p3 / 20) * 100 },
-    { code: 'P4', name: p4Name, category: 'del', value: productScores.p4, max: 20, normPercent: (productScores.p4 / 20) * 100 },
-    { code: 'P5', name: p5Name, category: 'del', value: productScores.p5, max: 15, normPercent: (productScores.p5 / 15) * 100 },
+    { code: 'P1', name: 'Retention', category: 'del', value: productScores.p1, max: 25, normPercent: (productScores.p1 / 25) * 100 },
+    { code: 'P2', name: 'Cycle Time', category: 'del', value: productScores.p2, max: 20, normPercent: (productScores.p2 / 20) * 100 },
+    { code: 'P3', name: 'LTV/CAC', category: 'del', value: productScores.p3, max: 20, normPercent: (productScores.p3 / 20) * 100 },
+    { code: 'P4', name: 'Telemetry', category: 'del', value: productScores.p4, max: 20, normPercent: (productScores.p4 / 20) * 100 },
+    { code: 'P5', name: 'Flow', category: 'del', value: productScores.p5, max: 15, normPercent: (productScores.p5 / 15) * 100 },
   ];
 
   return {
@@ -1990,12 +1293,7 @@ export function calculateDualModeDGRF(
     phase: phaseObj.id,
     phaseName: phaseObj.name,
     govAxisName: 'Strategic Product Governance (PrdGov)',
-    delAxisName:
-      phaseObj.id === 'discovery'
-        ? 'Validation & Discovery Flow (PrdDel)'
-        : phaseObj.id === 'pmf'
-        ? 'Retention & Funnel Velocity (PrdDel)'
-        : 'Unit Economics & Scale Flow (PrdDel)',
+    delAxisName: 'Operational Traction & Flow (PrdDel)',
     rawGov,
     govPenalty,
     totalGov,
@@ -2013,12 +1311,7 @@ export function calculateDualModeDGRF(
     },
     dimensionBreakdown,
     immediate72HourReset: {
-      title:
-        phaseObj.id === 'discovery'
-          ? 'Phase 1 Discovery 72-Hour Realignment Directive'
-          : phaseObj.id === 'pmf'
-          ? 'Phase 2 PMF & Retention 72-Hour Reset Directive'
-          : 'Phase 3 Scale & Platform 72-Hour Turnaround Directive',
+      title: 'Digital Product 72-Hour Turnaround Directive',
       action:
         qId === 'Q1'
           ? 'Cease all paid marketing and new feature delivery; interview 10 churning accounts within 72 hours.'

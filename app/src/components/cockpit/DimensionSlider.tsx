@@ -8,7 +8,7 @@ import {
   DimensionDef,
   getDimensionsForEvaluation,
 } from '@/lib/engine/dual-mode-engine';
-import { ShieldAlert, Layers, Activity, AlertTriangle, Zap, Check } from 'lucide-react';
+import { Layers, Activity, AlertTriangle } from 'lucide-react';
 
 interface DimensionSliderProps {
   mode: GovernanceMode;
@@ -41,15 +41,9 @@ export const DimensionSlider: React.FC<DimensionSliderProps> = ({
     ? 'Part 1: Structural Governance (PrjGov, D1–D5)'
     : 'Part 1: Strategic Product Governance (PrdGov, G1–G5)';
 
-  let part2Label = isProject
-    ? phase === 'preflight'
-      ? 'Part 2: Operational Readiness — Pre-Flight Baseline Audit (P1–P5)'
-      : 'Part 2: Operational Delivery — In-Flight Live Telemetry (O1–O5)'
-    : phase === 'discovery'
-    ? 'Part 2: Operational Traction — Phase 1 Discovery & Validation (P1–P5)'
-    : phase === 'pmf'
-    ? 'Part 2: Operational Traction — Phase 2 PMF & Retention (P1–P5)'
-    : 'Part 2: Operational Traction — Phase 3 Scale & Platform Flow (P1–P5)';
+  const part2Label = isProject
+    ? 'Part 2: Operational Delivery (PrjDel, O1–O5)'
+    : 'Part 2: Operational Traction & Flow (PrdDel, P1–P5)';
 
   const currentDimensions = getDimensionsForEvaluation(mode, phase, activePart);
 

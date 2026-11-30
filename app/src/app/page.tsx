@@ -32,8 +32,8 @@ export default function DiagnosticCockpitPage() {
   // Step 1: Mode Selection
   const [mode, setMode] = useState<GovernanceMode>('project');
 
-  // Step 2: Phase Selection (Dynamic 2 Project Phases vs. 3 Product Phases)
-  const [projectPhase, setProjectPhase] = useState<string>('live');
+  // Step 2: Phase Selection (4 Project Phases vs. 4 Product Phases)
+  const [projectPhase, setProjectPhase] = useState<string>('execution');
   const [productPhase, setProductPhase] = useState<string>('pmf');
 
   // Step 3: Questionnaires State
@@ -49,7 +49,7 @@ export default function DiagnosticCockpitPage() {
   const activePhase = mode === 'project' ? projectPhase : productPhase;
   const activePhases = mode === 'project' ? PROJECT_PHASES : PRODUCT_PHASES;
 
-  // Real-time evaluation
+  // Real-time pure evaluation
   const evaluation: DualModeEvaluation = useMemo(() => {
     return calculateDualModeDGRF(mode, activePhase, projectScores, productScores);
   }, [mode, activePhase, projectScores, productScores]);
@@ -87,8 +87,8 @@ export default function DiagnosticCockpitPage() {
         body: JSON.stringify({
           evaluation,
           projectContext: {
-            name: mode === 'project' ? 'Enterprise Capital Program' : 'Digital SaaS Platform',
-            industry: mode === 'project' ? 'Enterprise IT & Systems' : 'Digital Product & Cloud',
+            name: mode === 'project' ? 'Enterprise Capital Transformation' : 'Digital SaaS Platform',
+            industry: mode === 'project' ? 'Enterprise IT & Systems Integration' : 'Digital Product & Cloud SaaS',
             budget: mode === 'project' ? '$25M Capital IT' : '$5M Annual Run-Rate',
           },
         }),
@@ -167,80 +167,96 @@ export default function DiagnosticCockpitPage() {
           {/* Enterprise Project Mode Card */}
           <div
             onClick={() => setMode('project')}
-            className={`cursor-pointer rounded-2xl p-5 border transition-all text-left relative overflow-hidden flex items-center justify-between ${
+            className={`cursor-pointer rounded-2xl p-5 border transition-all text-left relative overflow-hidden flex flex-col justify-between ${
               mode === 'project'
                 ? 'border-indigo-500/80 bg-indigo-950/20 shadow-lg shadow-indigo-500/10 ring-1 ring-indigo-500/40'
                 : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/60'
             }`}
           >
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`h-11 w-11 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
-                  mode === 'project'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                <Briefcase className="h-5 w-5" />
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+                      mode === 'project'
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                        : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    <Briefcase className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Enterprise Project Mode (DGRF-Project)</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">Fixed-Scope, Capital IT, COTS & Systems Integration</p>
+                  </div>
+                </div>
+                {mode === 'project' && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
+                    ACTIVE
+                  </span>
+                )}
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">Enterprise Project Mode (DGRF-Project)</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Fixed-Scope, Capital IT, COTS & Systems Integration</p>
+
+              <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1 text-xs text-slate-400">
+                <p><strong className="text-slate-300 font-medium">Target:</strong> Capital IT transformations, COTS implementations, ERP/data warehouse delivery.</p>
+                <p><strong className="text-slate-300 font-medium">Axes:</strong> Structural Governance (PrjGov) vs. Operational Delivery (PrjDel).</p>
               </div>
             </div>
-            {mode === 'project' && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
-                ACTIVE
-              </span>
-            )}
           </div>
 
           {/* Digital Product Mode Card */}
           <div
             onClick={() => setMode('product')}
-            className={`cursor-pointer rounded-2xl p-5 border transition-all text-left relative overflow-hidden flex items-center justify-between ${
+            className={`cursor-pointer rounded-2xl p-5 border transition-all text-left relative overflow-hidden flex flex-col justify-between ${
               mode === 'product'
                 ? 'border-sky-500/80 bg-sky-950/20 shadow-lg shadow-sky-500/10 ring-1 ring-sky-500/40'
                 : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/60'
             }`}
           >
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`h-11 w-11 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
-                  mode === 'product'
-                    ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                <Boxes className="h-5 w-5" />
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+                      mode === 'product'
+                        ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
+                        : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    <Boxes className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Digital Product Mode (DGRF-Product / PrdModule)</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">Outcome-Driven SaaS, Digital Platforms & Continuous Discovery</p>
+                  </div>
+                </div>
+                {mode === 'product' && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
+                    ACTIVE
+                  </span>
+                )}
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">Digital Product Mode (DGRF-Product / PrdModule)</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Outcome-Driven SaaS, Digital Platforms & Continuous Discovery</p>
+
+              <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1 text-xs text-slate-400">
+                <p><strong className="text-slate-300 font-medium">Target:</strong> SaaS, internal platforms, consumer digital products.</p>
+                <p><strong className="text-slate-300 font-medium">Axes:</strong> Strategic Product Governance (PrdGov) vs. Operational Traction & Flow (PrdDel).</p>
               </div>
             </div>
-            {mode === 'product' && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
-                ACTIVE
-              </span>
-            )}
           </div>
         </div>
       </section>
 
-      {/* STEP 2: Lifecycle Phase Calibration (Dynamic 2 Project vs 3 Product Phases) */}
+      {/* STEP 2: Lifecycle Phase Selector (4 Phases per Mode) */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold font-mono text-indigo-400 border border-indigo-500/30">
             2
           </span>
-          <h2 className="text-base font-semibold text-slate-100">Step 2: Lifecycle Phase Calibration</h2>
-          <span className="text-xs text-slate-400">
-            — {mode === 'project' ? '2 Project Lifecycle Gates' : '3 Product Maturity Horizons'}
-          </span>
+          <h2 className="text-base font-semibold text-slate-100">Step 2: Lifecycle Phase Selector</h2>
+          <span className="text-xs text-slate-400">— Active lifecycle operating context</span>
         </div>
 
-        <div className={`grid grid-cols-1 ${mode === 'project' ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-3.5`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {activePhases.map((phase) => {
             const isSelected = activePhase === phase.id;
             return (
@@ -288,7 +304,7 @@ export default function DiagnosticCockpitPage() {
               3
             </span>
             <h2 className="text-base font-semibold text-slate-100">Step 3: Two-Part Diagnostic Questionnaire</h2>
-            <span className="text-xs text-slate-400">— Dynamic Re-routing per Selected Phase</span>
+            <span className="text-xs text-slate-400">— 10 Discrete Clickable Radio-Cards</span>
           </div>
 
           {/* Quick stats */}
@@ -407,7 +423,7 @@ export default function DiagnosticCockpitPage() {
         onClose={() => setIsTriAgentModalOpen(false)}
         brief={triAgentBrief}
         evaluation={evaluation}
-        projectName={mode === 'project' ? 'Enterprise Capital Program' : 'Digital SaaS Platform'}
+        projectName={mode === 'project' ? 'Enterprise Capital Transformation' : 'Digital SaaS Platform'}
       />
     </div>
   );
