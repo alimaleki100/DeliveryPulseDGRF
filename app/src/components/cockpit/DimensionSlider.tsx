@@ -38,12 +38,12 @@ export const DimensionSlider: React.FC<DimensionSliderProps> = ({
   const isProject = mode === 'project';
 
   const part1Label = isProject
-    ? 'Part 1: Structural Governance (PrjGov, D1–D5)'
-    : 'Part 1: Strategic Product Governance (PrdGov, G1–G5)';
+    ? 'Part 1: Structural Governance (PrjGov · 0–100)'
+    : 'Part 1: Structural Governance (PrdGov · 0–100)';
 
   const part2Label = isProject
-    ? 'Part 2: Operational Delivery (PrjDel, O1–O5)'
-    : 'Part 2: Operational Traction & Flow (PrdDel, P1–P5)';
+    ? 'Part 2: Operational Delivery (PrjDel · 0–100)'
+    : 'Part 2: Operational Delivery / Traction (PrdDel · 0–100)';
 
   const currentDimensions = getDimensionsForEvaluation(mode, phase, activePart);
 

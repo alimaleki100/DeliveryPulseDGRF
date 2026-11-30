@@ -213,27 +213,27 @@ export const RiskMatrix: React.FC<RiskMatrixProps> = ({ evaluation }) => {
 
           {/* Quadrant Labels */}
           {/* Q2: Top-Left */}
-          <text x="6" y="8" textAnchor="start" className="fill-amber-400 font-bold font-mono text-[3.2px] uppercase">
+          <text x="6" y="8" textAnchor="start" className="fill-amber-400 font-bold font-mono text-[3.2px] uppercase tracking-wider">
             <tspan x="6" dy="0">{qLabels.q2.title}</tspan>
-            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q2.subtitle}</tspan>
+            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case tracking-normal">{qLabels.q2.subtitle}</tspan>
           </text>
 
           {/* Q1: Top-Right */}
-          <text x="94" y="8" textAnchor="end" className="fill-rose-400 font-bold font-mono text-[3.2px] uppercase">
+          <text x="94" y="8" textAnchor="end" className="fill-rose-400 font-bold font-mono text-[3.2px] uppercase tracking-wider">
             <tspan x="94" dy="0">{qLabels.q1.title}</tspan>
-            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q1.subtitle}</tspan>
+            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case tracking-normal">{qLabels.q1.subtitle}</tspan>
           </text>
 
           {/* Q3: Bottom-Left */}
-          <text x="6" y="90" textAnchor="start" className="fill-emerald-400 font-bold font-mono text-[3.2px] uppercase">
+          <text x="6" y="90" textAnchor="start" className="fill-emerald-400 font-bold font-mono text-[3.2px] uppercase tracking-wider">
             <tspan x="6" dy="0">{qLabels.q3.title}</tspan>
-            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q3.subtitle}</tspan>
+            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case tracking-normal">{qLabels.q3.subtitle}</tspan>
           </text>
 
           {/* Q4: Bottom-Right */}
-          <text x="94" y="90" textAnchor="end" className="fill-sky-400 font-bold font-mono text-[3.2px] uppercase">
+          <text x="94" y="90" textAnchor="end" className="fill-sky-400 font-bold font-mono text-[3.2px] uppercase tracking-wider">
             <tspan x="94" dy="0">{qLabels.q4.title}</tspan>
-            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q4.subtitle}</tspan>
+            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case tracking-normal">{qLabels.q4.subtitle}</tspan>
           </text>
 
           {/* Threshold markers */}
