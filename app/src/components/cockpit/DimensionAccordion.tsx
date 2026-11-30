@@ -51,8 +51,11 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
   }, [activePart, mode, phase]);
 
   // Score keys mapped to the 5 dimensions
+  const isPreFlight = isProject && phase === 'preflight';
   const projectGovKeys: (keyof ProjectScores)[] = ['d1', 'd2', 'd3', 'd4', 'd5'];
-  const projectDelKeys: (keyof ProjectScores)[] = ['o1', 'o2', 'o3', 'o4', 'o5'];
+  const projectDelKeys: (keyof ProjectScores)[] = isPreFlight
+    ? ['p1', 'p2', 'p3', 'p4', 'p5']
+    : ['o1', 'o2', 'o3', 'o4', 'o5'];
   const productGovKeys: (keyof ProductScores)[] = ['g1', 'g2', 'g3', 'g4', 'g5'];
   const productDelKeys: (keyof ProductScores)[] = ['p1', 'p2', 'p3', 'p4', 'p5'];
 
@@ -128,9 +131,14 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
     ? isProject
       ? 'Structural governance'
       : 'Strategic product governance'
+    : isPreFlight
+    ? 'Baseline commitment risk'
     : isProject
     ? 'Operational delivery'
     : 'Operational traction & flow';
+
+  const part2Label = isPreFlight ? '2 · Scoping' : '2 · Delivery';
+  const continueLabel = isPreFlight ? 'Continue to scoping' : 'Continue to delivery';
 
   return (
     <div className="space-y-6">
@@ -166,7 +174,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                   : 'text-[#A7B2CC] hover:text-[#F2F5FB] hover:bg-[#121A2E]'
               }`}
             >
-              2 · Delivery
+              {part2Label}
             </button>
           </div>
         </div>
@@ -351,7 +359,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
             onClick={() => onPartChange('del')}
             className="px-5 py-2.5 rounded-btn bg-[#3B4BD8] hover:bg-[#4E5EEB] text-white text-xs font-semibold shadow-lg shadow-[#3B4BD8]/25 transition-all"
           >
-            Continue to delivery
+            {continueLabel}
           </button>
         ) : (
           <button

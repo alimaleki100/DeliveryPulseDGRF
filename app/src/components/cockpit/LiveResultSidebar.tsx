@@ -70,10 +70,19 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
     <div className="w-full space-y-5">
       {/* 1. LIVE RESULT CARD */}
       <div className="rounded-card bg-[#0F1626] border border-[#24304B] p-5 shadow-2xl">
-        {/* Eyebrow */}
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#8F9BB5] font-semibold block mb-1">
-          LIVE RESULT
-        </span>
+        {/* Eyebrow & Phase Context Chip */}
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#8F9BB5] font-semibold">
+            LIVE RESULT
+          </span>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#18233A] text-[#93C5FD] border border-[#2B3B60]">
+            {evaluation.mode === 'project'
+              ? evaluation.phase === 'preflight'
+                ? 'Enterprise · Pre-flight'
+                : 'Enterprise · In-flight'
+              : `Product · ${evaluation.phaseName}`}
+          </span>
+        </div>
 
         {/* Quadrant Name Large & Coloured */}
         <div className="flex items-baseline gap-2 mb-4">
@@ -107,9 +116,11 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
             </div>
           </div>
 
-          {/* Delivery Tile */}
+          {/* Delivery / Scoping Tile */}
           <div className="rounded-xl bg-[#102038] border border-[#1B3252] p-3">
-            <span className="text-xs text-[#4DB2FF] font-medium block mb-1">Delivery</span>
+            <span className="text-xs text-[#4DB2FF] font-medium block mb-1">
+              {evaluation.mode === 'project' && evaluation.phase === 'preflight' ? 'Scoping' : 'Delivery'}
+            </span>
             <div className="flex items-baseline gap-1">
               <span className="font-mono text-2xl sm:text-[28px] font-bold text-[#F2F5FB] leading-none">
                 {totalDel}
@@ -238,7 +249,7 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
               Governance risk →
             </text>
 
-            {/* X-Axis: Delivery risk → */}
+            {/* X-Axis: Delivery / Scoping risk → */}
             <text
               x="202.5"
               y="288"
@@ -247,7 +258,9 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
               fontFamily="sans-serif"
               textAnchor="middle"
             >
-              Delivery risk →
+              {evaluation.mode === 'project' && evaluation.phase === 'preflight'
+                ? 'Scoping risk →'
+                : 'Delivery risk →'}
             </text>
 
             {/* Plotted User Location Marker */}

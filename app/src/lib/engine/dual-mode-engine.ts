@@ -485,6 +485,205 @@ export const PROJECT_O5: DimensionDef<0 | 5 | 10 | 15> = {
 };
 
 // =========================================================================
+// 2B. ENTERPRISE PROJECT MODE: PRE-FLIGHT BASELINE SCOPING SENSOR (PrjPreFlight, P1–P5)
+// =========================================================================
+
+export const PROJECT_PREFLIGHT_P1: DimensionDef<0 | 8 | 16 | 25> = {
+  code: 'P1',
+  name: 'Deadline Realism & Estimation Rigor',
+  category: 'del',
+  maxPoints: 25,
+  weightLabel: '25 pts',
+  focusArea: 'Planning Fallacy & Reference Class Forecasting',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'Empirical Probabilistic Estimation',
+      description: 'Schedule derived from reference class benchmarks and Monte Carlo simulations with an 80% confidence interval (P80).',
+      criteria: 'Quantitative Schedule Risk Analysis (QSRA) report attached with distribution curves and risk-adjusted milestone dates.',
+    },
+    {
+      value: 8,
+      level: 1,
+      label: 'Parametric Estimation with Benchmarks',
+      description: 'Schedule built using standardized work breakdown structures (WBS) and verified historical velocity benchmarks.',
+      criteria: 'Documented bottom-up WBS cross-referenced against >= 3 comparable organizational deliveries.',
+    },
+    {
+      value: 16,
+      level: 2,
+      label: 'Optimistic Expert Consensus',
+      description: 'Schedule based on subjective engineer consensus assuming zero external delays, zero dependency slip, and immediate staff onboarding.',
+      criteria: 'High-level Gantt chart without confidence bounds; dependencies assumed to be parallel with zero float.',
+    },
+    {
+      value: 25,
+      level: 3,
+      label: 'Mandated Arbitrary Deadline',
+      description: 'Target completion date mandated top-down by marketing or C-suite without feasibility review or architectural consultation.',
+      criteria: 'Delivery date fixed by public press release or corporate event prior to scoping or architecture sign-off.',
+    },
+  ],
+};
+
+export const PROJECT_PREFLIGHT_P2: DimensionDef<0 | 7 | 13 | 20> = {
+  code: 'P2',
+  name: 'Requirement Maturity & Boundary Definition',
+  category: 'del',
+  maxPoints: 20,
+  weightLabel: '20 pts',
+  focusArea: 'Boundary Objects & Scope Baseline',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'Quantified Acceptance Criteria',
+      description: 'Core functional boundaries explicitly mapped. All critical integrations defined with draft API specifications and measurable NFR SLAs.',
+      criteria: 'Formal FSD with Given-When-Then acceptance criteria; latency, throughput, and security SLAs documented.',
+    },
+    {
+      value: 7,
+      level: 1,
+      label: 'Detailed User Story Epics',
+      description: 'Comprehensive functional backlog with clear user persona boundaries and agreed out-of-scope declarations.',
+      criteria: 'Jira/Azure DevOps epic backlog with mapped dependencies and signed business requirement sign-offs.',
+    },
+    {
+      value: 13,
+      level: 2,
+      label: 'Vague Functional Ambiguity',
+      description: 'Requirements written as high-level narrative statements without objective testable criteria.',
+      criteria: 'High-level PRD with ambiguous success metrics; vendor statements containing phrases like "to be determined in sprint 1".',
+    },
+    {
+      value: 20,
+      level: 3,
+      label: 'Unbounded Conceptual Aspiration',
+      description: 'Project exists merely as an idea or pitch deck. Scope boundaries completely undefined; business stakeholders disagree on goals.',
+      criteria: 'Project documentation consists solely of executive presentations; zero functional specifications or boundary definitions.',
+    },
+  ],
+};
+
+export const PROJECT_PREFLIGHT_P3: DimensionDef<0 | 7 | 14 | 20> = {
+  code: 'P3',
+  name: 'Budget Fidelity & Cost Estimation Model',
+  category: 'del',
+  maxPoints: 20,
+  weightLabel: '20 pts',
+  focusArea: 'Winner\'s Curse & Cost Modeling',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'Independent Parametric Cost Validation',
+      description: 'Budget verified through independent actuarial cost models and historical industry benchmarks. Includes full infrastructure run-rates.',
+      criteria: 'Third-party Independent Cost Estimate (ICE) validating financial model with >= 20% dedicated contingency allocation.',
+    },
+    {
+      value: 7,
+      level: 1,
+      label: 'Bottom-Up Verified Estimate',
+      description: 'Detailed bottom-up cost build by technical architecture and delivery leads, vetted against prevailing market contractor rates.',
+      criteria: 'Itemized spreadsheet covering labor, cloud hosting, tooling licenses, and security testing allowances.',
+    },
+    {
+      value: 14,
+      level: 2,
+      label: 'Underfunded Baseline / Shaved Estimates',
+      description: 'Budget reduced during finance executive reviews to meet arbitrary capital expenditure targets without corresponding scope drops.',
+      criteria: 'Meeting minutes showing budget shaved by >20% while scope remained 100% fixed; no vendor cost guarantees.',
+    },
+    {
+      value: 20,
+      level: 3,
+      label: 'Lowest Unvetted Bid / Speculative Funding',
+      description: 'Budget based solely on lowest vendor proposal with obvious unrealistic assumptions; funding contingent on unconfirmed capital.',
+      criteria: 'Vendor contract structured with heavy exclusions and high hourly rates for inevitable change requests.',
+    },
+  ],
+};
+
+export const PROJECT_PREFLIGHT_P4: DimensionDef<0 | 5 | 10 | 15> = {
+  code: 'P4',
+  name: 'Dedicated Resource Commitment',
+  category: 'del',
+  maxPoints: 15,
+  weightLabel: '15 pts',
+  focusArea: 'Ring-Fenced Capability vs Phantom Team',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'Ring-Fenced Dedicated Core Team',
+      description: '100% dedicated, named core engineering leads and principal architects released from all ongoing operational support duties.',
+      criteria: 'HR/Line Manager signed staffing release letters; dedicated named leads onboarded before kickoff.',
+    },
+    {
+      value: 5,
+      level: 1,
+      label: 'Committed Internal Team (>75% Allocation)',
+      description: 'Core internal engineers allocated at >= 75% time, with minimal operational support handovers planned.',
+      criteria: 'Resource management system confirms >= 75% dedicated booking across all planned sprints.',
+    },
+    {
+      value: 10,
+      level: 2,
+      label: 'Fractional / Shared Team Members',
+      description: 'Key architects and leads shared across >= 3 simultaneous active projects. Heavy reliance on unvetted future contractor hiring.',
+      criteria: 'Allocation records show core engineers at 20–30% capacity; key technical roles currently marked "TBD / To Be Hired".',
+    },
+    {
+      value: 15,
+      level: 3,
+      label: 'The "Phantom Team" Fallacy',
+      description: 'Named experts in proposal are not assigned to project; staffing outsourced to revolving offshore teams with zero prior domain experience.',
+      criteria: 'Zero named internal technical staff; vendor proposes 100% offshore rotation with zero proven stack experience.',
+    },
+  ],
+};
+
+export const PROJECT_PREFLIGHT_P5: DimensionDef<0 | 7 | 14 | 20> = {
+  code: 'P5',
+  name: 'Definition of Done & Verification Tooling',
+  category: 'del',
+  maxPoints: 20,
+  weightLabel: '20 pts',
+  focusArea: 'Automated Verification & Staging Readiness',
+  options: [
+    {
+      value: 0,
+      level: 0,
+      label: 'Automated Pipeline & Strict DoD Ready',
+      description: 'Automated CI/CD pipelines, security scanners, and isolated test environments provisioned before sprint 1. Quantified DoD signed.',
+      criteria: 'Working pipeline verifying linting, unit tests, and automated deployment into an isolated staging environment.',
+    },
+    {
+      value: 7,
+      level: 1,
+      label: 'Standard DoD with Manual Gating',
+      description: 'Clear DoD agreed with documented manual acceptance testing procedures; staging environments provisioned and accessible.',
+      criteria: 'Written DoD document signed off by Product Owner, QA Lead, and Vendor Delivery Director.',
+    },
+    {
+      value: 14,
+      level: 2,
+      label: 'Ambiguous Acceptance / Late Staging',
+      description: 'Definition of Done is conversational without automated gating; staging environments promised for late delivery phase.',
+      criteria: 'No formal acceptance testing criteria; QA testing performed directly on developer local machines.',
+    },
+    {
+      value: 20,
+      level: 3,
+      label: 'Zero Verification Architecture',
+      description: 'Acceptance defined as "working in production"; zero automated tests, no staging environments, and unverified vendor handovers.',
+      criteria: 'Vendor contracts lack acceptance test milestones; integration deferred until final production release date.',
+    },
+  ],
+};
+
+// =========================================================================
 // 3. DIGITAL PRODUCT MODE: PART 1 STRATEGIC PRODUCT GOVERNANCE (PrdGov, G1–G5)
 // =========================================================================
 
@@ -1288,6 +1487,15 @@ export function getDimensionsForEvaluation(
     if (category === 'gov') {
       return [PROJECT_D1, PROJECT_D2, PROJECT_D3, PROJECT_D4, PROJECT_D5];
     }
+    if (phaseId === 'preflight') {
+      return [
+        PROJECT_PREFLIGHT_P1,
+        PROJECT_PREFLIGHT_P2,
+        PROJECT_PREFLIGHT_P3,
+        PROJECT_PREFLIGHT_P4,
+        PROJECT_PREFLIGHT_P5,
+      ];
+    }
     return [PROJECT_O1, PROJECT_O2, PROJECT_O3, PROJECT_O4, PROJECT_O5];
   }
 
@@ -1340,6 +1548,11 @@ export interface ProjectScores {
   o3: 0 | 7 | 14 | 20;
   o4: 0 | 7 | 14 | 20;
   o5: 0 | 5 | 10 | 15;
+  p1: 0 | 8 | 16 | 25;
+  p2: 0 | 7 | 13 | 20;
+  p3: 0 | 7 | 14 | 20;
+  p4: 0 | 5 | 10 | 15;
+  p5: 0 | 7 | 14 | 20;
 }
 
 export interface ProductScores {
@@ -1414,6 +1627,11 @@ export function getDefaultProjectScores(): ProjectScores {
     o3: 7,
     o4: 7,
     o5: 5,
+    p1: 8,
+    p2: 7,
+    p3: 7,
+    p4: 5,
+    p5: 7,
   };
 }
 
@@ -1443,6 +1661,7 @@ export function calculateDualModeDGRF(
   productScores: ProductScores
 ): DualModeEvaluation {
   if (mode === 'project') {
+    const isPreFlight = phaseId === 'preflight';
     const rawGov =
       projectScores.d1 +
       projectScores.d2 +
@@ -1452,18 +1671,34 @@ export function calculateDualModeDGRF(
 
     // Project Penalty Engine:
     // If (D1 === 25 && D2 >= 13) { PrjGov = Math.min(100, rawPrjGov + 10); }
-    const penaltyActive = projectScores.d1 === 25 && projectScores.d2 >= 13;
-    const govPenalty = penaltyActive ? 10 : 0;
+    const govPenaltyActive = projectScores.d1 === 25 && projectScores.d2 >= 13;
+    const govPenalty = govPenaltyActive ? 10 : 0;
     const totalGov = Math.min(100, rawGov + govPenalty);
 
-    const rawDel =
-      projectScores.o1 +
-      projectScores.o2 +
-      projectScores.o3 +
-      projectScores.o4 +
-      projectScores.o5;
-    const delPenalty = 0;
-    const totalDel = Math.min(100, rawDel);
+    let rawDel = 0;
+    let delPenalty = 0;
+    let delPenaltyActive = false;
+
+    if (isPreFlight) {
+      rawDel =
+        projectScores.p1 +
+        projectScores.p2 +
+        projectScores.p3 +
+        projectScores.p4 +
+        projectScores.p5;
+      // Pre-Flight Penalty: P1 === 25 && P2 >= 13 -> +10 penalty on PrjDel
+      delPenaltyActive = projectScores.p1 === 25 && projectScores.p2 >= 13;
+      delPenalty = delPenaltyActive ? 10 : 0;
+    } else {
+      rawDel =
+        projectScores.o1 +
+        projectScores.o2 +
+        projectScores.o3 +
+        projectScores.o4 +
+        projectScores.o5;
+      delPenalty = 0;
+    }
+    const totalDel = Math.min(100, rawDel + delPenalty);
 
     // Quadrant logic
     let qId: 'Q1' | 'Q2' | 'Q3' | 'Q4' = 'Q3';
@@ -1525,25 +1760,50 @@ export function calculateDualModeDGRF(
     const bufferActive =
       (totalGov >= 40 && totalGov <= 60) || (totalDel >= 40 && totalDel <= 60);
 
-    const dimensionBreakdown: DimensionScoreItem[] = [
-      { code: 'D1', name: 'Authority', category: 'gov', value: projectScores.d1, max: 25, normPercent: (projectScores.d1 / 25) * 100 },
-      { code: 'D2', name: 'Procurement', category: 'gov', value: projectScores.d2, max: 20, normPercent: (projectScores.d2 / 20) * 100 },
-      { code: 'D3', name: 'Scope Control', category: 'gov', value: projectScores.d3, max: 20, normPercent: (projectScores.d3 / 20) * 100 },
-      { code: 'D4', name: 'Contingency', category: 'gov', value: projectScores.d4, max: 20, normPercent: (projectScores.d4 / 20) * 100 },
-      { code: 'D5', name: 'Architecture', category: 'gov', value: projectScores.d5, max: 15, normPercent: (projectScores.d5 / 15) * 100 },
-      { code: 'O1', name: 'Schedule Drift', category: 'del', value: projectScores.o1, max: 25, normPercent: (projectScores.o1 / 25) * 100 },
-      { code: 'O2', name: 'Burn Velocity', category: 'del', value: projectScores.o2, max: 20, normPercent: (projectScores.o2 / 20) * 100 },
-      { code: 'O3', name: 'Defect Churn', category: 'del', value: projectScores.o3, max: 20, normPercent: (projectScores.o3 / 20) * 100 },
-      { code: 'O4', name: 'Cognitive Load', category: 'del', value: projectScores.o4, max: 20, normPercent: (projectScores.o4 / 20) * 100 },
-      { code: 'O5', name: 'Friction', category: 'del', value: projectScores.o5, max: 15, normPercent: (projectScores.o5 / 15) * 100 },
-    ];
+    const dimensionBreakdown: DimensionScoreItem[] = isPreFlight
+      ? [
+          { code: 'D1', name: 'Authority', category: 'gov', value: projectScores.d1, max: 25, normPercent: (projectScores.d1 / 25) * 100 },
+          { code: 'D2', name: 'Procurement', category: 'gov', value: projectScores.d2, max: 20, normPercent: (projectScores.d2 / 20) * 100 },
+          { code: 'D3', name: 'Scope Control', category: 'gov', value: projectScores.d3, max: 20, normPercent: (projectScores.d3 / 20) * 100 },
+          { code: 'D4', name: 'Contingency', category: 'gov', value: projectScores.d4, max: 20, normPercent: (projectScores.d4 / 20) * 100 },
+          { code: 'D5', name: 'Architecture', category: 'gov', value: projectScores.d5, max: 15, normPercent: (projectScores.d5 / 15) * 100 },
+          { code: 'P1', name: 'Deadline Realism', category: 'del', value: projectScores.p1, max: 25, normPercent: (projectScores.p1 / 25) * 100 },
+          { code: 'P2', name: 'Req Maturity', category: 'del', value: projectScores.p2, max: 20, normPercent: (projectScores.p2 / 20) * 100 },
+          { code: 'P3', name: 'Budget Fidelity', category: 'del', value: projectScores.p3, max: 20, normPercent: (projectScores.p3 / 20) * 100 },
+          { code: 'P4', name: 'Staff Dedicated', category: 'del', value: projectScores.p4, max: 15, normPercent: (projectScores.p4 / 15) * 100 },
+          { code: 'P5', name: 'DoD & Tooling', category: 'del', value: projectScores.p5, max: 20, normPercent: (projectScores.p5 / 20) * 100 },
+        ]
+      : [
+          { code: 'D1', name: 'Authority', category: 'gov', value: projectScores.d1, max: 25, normPercent: (projectScores.d1 / 25) * 100 },
+          { code: 'D2', name: 'Procurement', category: 'gov', value: projectScores.d2, max: 20, normPercent: (projectScores.d2 / 20) * 100 },
+          { code: 'D3', name: 'Scope Control', category: 'gov', value: projectScores.d3, max: 20, normPercent: (projectScores.d3 / 20) * 100 },
+          { code: 'D4', name: 'Contingency', category: 'gov', value: projectScores.d4, max: 20, normPercent: (projectScores.d4 / 20) * 100 },
+          { code: 'D5', name: 'Architecture', category: 'gov', value: projectScores.d5, max: 15, normPercent: (projectScores.d5 / 15) * 100 },
+          { code: 'O1', name: 'Schedule Drift', category: 'del', value: projectScores.o1, max: 25, normPercent: (projectScores.o1 / 25) * 100 },
+          { code: 'O2', name: 'Burn Velocity', category: 'del', value: projectScores.o2, max: 20, normPercent: (projectScores.o2 / 20) * 100 },
+          { code: 'O3', name: 'Defect Churn', category: 'del', value: projectScores.o3, max: 20, normPercent: (projectScores.o3 / 20) * 100 },
+          { code: 'O4', name: 'Cognitive Load', category: 'del', value: projectScores.o4, max: 20, normPercent: (projectScores.o4 / 20) * 100 },
+          { code: 'O5', name: 'Friction', category: 'del', value: projectScores.o5, max: 15, normPercent: (projectScores.o5 / 15) * 100 },
+        ];
+
+    let penaltyMessage: string | null = null;
+    if (govPenaltyActive && delPenaltyActive) {
+      penaltyMessage =
+        'D1=25 + D2>=13 triggers +10 PrjGov penalty; P1=25 (Arbitrary Deadline) + P2>=13 triggers +10 Pre-Flight Commitment penalty.';
+    } else if (govPenaltyActive) {
+      penaltyMessage =
+        'D1=25 (Absentee Mandate) combined with D2>=13 (Adversarial Procurement) activates the +10 Nonlinear Interaction Penalty on PrjGov.';
+    } else if (delPenaltyActive) {
+      penaltyMessage =
+        'P1=25 (Mandated Arbitrary Deadline) combined with P2>=13 (Functional Ambiguity) activates the +10 Baseline Commitment Penalty on PrjPreFlight.';
+    }
 
     return {
       mode: 'project',
       phase: phaseObj.id,
       phaseName: phaseObj.name,
       govAxisName: 'Structural Governance (PrjGov)',
-      delAxisName: 'Operational Delivery (PrjDel)',
+      delAxisName: isPreFlight ? 'Baseline Commitment Risk (PrjPreFlight)' : 'Operational Delivery (PrjDel)',
       rawGov,
       govPenalty,
       totalGov,
@@ -1551,10 +1811,8 @@ export function calculateDualModeDGRF(
       delPenalty,
       totalDel,
       quadrant: quadrantMap[qId],
-      penaltyActive,
-      penaltyMessage: penaltyActive
-        ? 'D1=25 (Absentee Mandate) combined with D2>=13 (Adversarial Procurement) activates the +10 Nonlinear Interaction Penalty on PrjGov.'
-        : null,
+      penaltyActive: govPenaltyActive || delPenaltyActive,
+      penaltyMessage,
       bufferZone: {
         active: bufferActive,
         explanation: bufferActive
@@ -1563,23 +1821,37 @@ export function calculateDualModeDGRF(
       },
       dimensionBreakdown,
       immediate72HourReset: {
-        title: 'Project Governance 72-Hour Reset Directive',
-        action:
-          qId === 'Q1'
-            ? 'Issue immediate 72-Hour Capital Freeze & dissolve multi-stakeholder consensus committee.'
-            : qId === 'Q2'
-            ? 'Lock scope intake; establish formal zero-sum CCB with unilateral sponsor sign-off.'
-            : qId === 'Q4'
-            ? 'Slash Work-In-Progress by 40%; suspend non-critical status meetings to automate test CI/CD.'
-            : 'Protect team charter and lock in long-term key architecture retention packages.',
-        deliverable:
-          qId === 'Q1'
-            ? 'Single turnaround officer charter with exclusive budget veto authority.'
-            : qId === 'Q2'
-            ? 'Backlog intake freeze memorandum signed by C-level sponsor.'
-            : qId === 'Q4'
-            ? 'Automated test regression pipeline audit & senior technical lead onboarding plan.'
-            : 'Executive status brief confirming predictable delivery milestones.',
+        title: isPreFlight ? 'Pre-Flight Scoping Gate Remediation Mandate' : 'Project Governance 72-Hour Reset Directive',
+        action: isPreFlight
+          ? (qId === 'Q1'
+              ? 'Impose immediate Project Kickoff Stop-Work; reject unvetted milestone commitments and dissolve multi-stakeholder consensus steering committee.'
+              : qId === 'Q2'
+              ? 'Lock pre-flight scope baseline; re-negotiate procurement milestone gating with single accountable executive sponsor sign-off.'
+              : qId === 'Q4'
+              ? 'Run Quantitative Schedule Risk Analysis (QSRA); de-scope non-critical epics to align with ring-fenced engineering staffing capacity.'
+              : 'Sign off Phase-0 baseline charter and lock in dedicated key architecture lead allocations.')
+          : (qId === 'Q1'
+              ? 'Issue immediate 72-Hour Capital Freeze & dissolve multi-stakeholder consensus committee.'
+              : qId === 'Q2'
+              ? 'Lock scope intake; establish formal zero-sum CCB with unilateral sponsor sign-off.'
+              : qId === 'Q4'
+              ? 'Slash Work-In-Progress by 40%; suspend non-critical status meetings to automate test CI/CD.'
+              : 'Protect team charter and lock in long-term key architecture retention packages.'),
+        deliverable: isPreFlight
+          ? (qId === 'Q1'
+              ? 'Executive Stop-Work notice & revised project business case with single accountable sponsor veto.'
+              : qId === 'Q2'
+              ? 'Signed sponsor scope baseline freeze memorandum and commercial milestone renegotiation schedule.'
+              : qId === 'Q4'
+              ? 'P80 probabilistic schedule model and ring-fenced staffing commitment agreement.'
+              : 'Phase-0 gate sign-off brief confirming feasibility and verified baseline commitments.')
+          : (qId === 'Q1'
+              ? 'Single turnaround officer charter with exclusive budget veto authority.'
+              : qId === 'Q2'
+              ? 'Backlog intake freeze memorandum signed by C-level sponsor.'
+              : qId === 'Q4'
+              ? 'Automated test regression pipeline audit & senior technical lead onboarding plan.'
+              : 'Executive status brief confirming predictable delivery milestones.'),
       },
     };
   }
