@@ -25,16 +25,16 @@ export const RiskMatrix: React.FC<RiskMatrixProps> = ({ evaluation }) => {
   // Dynamic quadrant labels per mode
   const qLabels = isProject
     ? {
-        q1: { title: 'Q1 · Systemic Fragility', subtitle: 'Critical Multi-Vector Failure' },
-        q2: { title: 'Q2 · Fragile Governance', subtitle: 'High Gov Risk / Low Del Risk' },
-        q3: { title: 'Q3 · Resilient Equilibrium', subtitle: 'Target Enterprise Benchmark' },
-        q4: { title: 'Q4 · Execution Constraint', subtitle: 'Sound Governance / Delivery Drag' },
+        q1: { title: 'Q1: Systemic Fragility', subtitle: 'Critical Multi-Vector Failure' },
+        q2: { title: 'Q2: Fragile Governance', subtitle: 'High Gov Risk / Low Del Risk' },
+        q3: { title: 'Q3: Resilient Equilibrium', subtitle: 'Target Enterprise Benchmark' },
+        q4: { title: 'Q4: Execution Constraint', subtitle: 'Sound Governance / Delivery Drag' },
       }
     : {
-        q1: { title: 'Q1 · Death Spiral', subtitle: 'Terminal Churn & HiPPO Roadmap' },
-        q2: { title: 'Q2 · Zombie Product', subtitle: 'Feature Factory Trap (Zero Traction)' },
-        q3: { title: 'Q3 · Product-Led Engine', subtitle: 'Autonomous Trios & Scalable Discovery' },
-        q4: { title: 'Q4 · Platform Bottleneck', subtitle: 'Validated Need / Architectural Drag' },
+        q1: { title: 'Q1: Death Spiral', subtitle: 'Terminal Churn & HiPPO Roadmap' },
+        q2: { title: 'Q2: Zombie Product', subtitle: 'Feature Factory Trap (Zero Traction)' },
+        q3: { title: 'Q3: Product-Led Engine', subtitle: 'Autonomous Trios & Scalable Discovery' },
+        q4: { title: 'Q4: Platform Bottleneck', subtitle: 'Validated Need / Architectural Drag' },
       };
 
   return (
@@ -212,37 +212,29 @@ export const RiskMatrix: React.FC<RiskMatrixProps> = ({ evaluation }) => {
           />
 
           {/* Quadrant Labels */}
-          {/* Q2 */}
-          <g transform="translate(4, 8)">
-            <text className="fill-amber-400/90 font-bold text-[4.3px] uppercase tracking-wide">
-              {qLabels.q2.title}
-            </text>
-            <text className="fill-slate-500 text-[2.8px]">{qLabels.q2.subtitle}</text>
-          </g>
+          {/* Q2: Top-Left */}
+          <text x="6" y="8" textAnchor="start" className="fill-amber-400 font-bold font-mono text-[3.2px] uppercase">
+            <tspan x="6" dy="0">{qLabels.q2.title}</tspan>
+            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q2.subtitle}</tspan>
+          </text>
 
-          {/* Q1 */}
-          <g transform="translate(54, 8)">
-            <text className="fill-rose-400/90 font-bold text-[4.3px] uppercase tracking-wide">
-              {qLabels.q1.title}
-            </text>
-            <text className="fill-slate-500 text-[2.8px]">{qLabels.q1.subtitle}</text>
-          </g>
+          {/* Q1: Top-Right */}
+          <text x="94" y="8" textAnchor="end" className="fill-rose-400 font-bold font-mono text-[3.2px] uppercase">
+            <tspan x="94" dy="0">{qLabels.q1.title}</tspan>
+            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q1.subtitle}</tspan>
+          </text>
 
-          {/* Q3 */}
-          <g transform="translate(4, 92)">
-            <text className="fill-emerald-400/90 font-bold text-[4.3px] uppercase tracking-wide">
-              {qLabels.q3.title}
-            </text>
-            <text className="fill-slate-500 text-[2.8px]">{qLabels.q3.subtitle}</text>
-          </g>
+          {/* Q3: Bottom-Left */}
+          <text x="6" y="90" textAnchor="start" className="fill-emerald-400 font-bold font-mono text-[3.2px] uppercase">
+            <tspan x="6" dy="0">{qLabels.q3.title}</tspan>
+            <tspan x="6" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q3.subtitle}</tspan>
+          </text>
 
-          {/* Q4 */}
-          <g transform="translate(54, 92)">
-            <text className="fill-sky-400/90 font-bold text-[4.3px] uppercase tracking-wide">
-              {qLabels.q4.title}
-            </text>
-            <text className="fill-slate-500 text-[2.8px]">{qLabels.q4.subtitle}</text>
-          </g>
+          {/* Q4: Bottom-Right */}
+          <text x="94" y="90" textAnchor="end" className="fill-sky-400 font-bold font-mono text-[3.2px] uppercase">
+            <tspan x="94" dy="0">{qLabels.q4.title}</tspan>
+            <tspan x="94" dy="3.5" className="fill-slate-500 font-sans text-[2.4px] normal-case">{qLabels.q4.subtitle}</tspan>
+          </text>
 
           {/* Threshold markers */}
           <text x="50" y="103.5" textAnchor="middle" className="fill-slate-500 font-mono text-[3.2px]">
