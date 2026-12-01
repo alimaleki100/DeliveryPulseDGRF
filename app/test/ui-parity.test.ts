@@ -50,6 +50,11 @@ function runParityTests() {
     o3: 20,
     o4: 20,
     o5: 15, // Raw Del sum = 100
+    p1: 25,
+    p2: 20,
+    p3: 20,
+    p4: 15,
+    p5: 20, // Raw PreFlight sum = 100
   };
   const res2 = calculateDualModeDGRF('project', 'live', criticalProj, defaultProd);
 
@@ -73,6 +78,11 @@ function runParityTests() {
     o3: 7,
     o4: 7,
     o5: 5, // Del sum = 34 (< 40)
+    p1: 8,
+    p2: 7,
+    p3: 7,
+    p4: 5,
+    p5: 7, // PreFlight sum = 34
   };
   const res3 = calculateDualModeDGRF('project', 'live', bufferProj, defaultProd);
 

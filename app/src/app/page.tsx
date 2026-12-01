@@ -39,6 +39,7 @@ export default function DiagnosticCockpitPage() {
   const [isLoadingBrief, setIsLoadingBrief] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
+  const [hasHydrated, setHasHydrated] = useState(false);
 
   // Restore state from localStorage on mount
   useEffect(() => {
@@ -61,19 +62,22 @@ export default function DiagnosticCockpitPage() {
       }
       const savedPrjScores = localStorage.getItem('deliverypulse_project_scores');
       if (savedPrjScores) {
-        setProjectScores(JSON.parse(savedPrjScores));
+        setProjectScores({ ...getDefaultProjectScores(), ...JSON.parse(savedPrjScores) });
       }
       const savedPrdScores = localStorage.getItem('deliverypulse_product_scores');
       if (savedPrdScores) {
-        setProductScores(JSON.parse(savedPrdScores));
+        setProductScores({ ...getDefaultProductScores(), ...JSON.parse(savedPrdScores) });
       }
     } catch (e) {
       console.warn('Could not read from localStorage', e);
+    } finally {
+      setHasHydrated(true);
     }
   }, []);
 
   // Persist state to localStorage on changes
   useEffect(() => {
+    if (!hasHydrated) return;
     try {
       localStorage.setItem('deliverypulse_mode', mode);
       localStorage.setItem('deliverypulse_project_phase', projectPhase);
@@ -84,7 +88,7 @@ export default function DiagnosticCockpitPage() {
     } catch (e) {
       console.warn('Could not write to localStorage', e);
     }
-  }, [mode, projectPhase, productPhase, activePart, projectScores, productScores]);
+  }, [hasHydrated, mode, projectPhase, productPhase, activePart, projectScores, productScores]);
 
   const activePhase = mode === 'project' ? projectPhase : productPhase;
 
@@ -393,30 +397,6 @@ export default function DiagnosticCockpitPage() {
           </aside>
         </div>
       </div>
-
-      {/* 3. FOOTER */}
-      <footer className="border-t border-[#24304B] py-5 px-6 sm:px-10 text-xs text-[#8F9BB5] bg-[#0A0F1D]">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div>
-            DeliveryPulse (DGRF framework) · Authored by <strong className="text-[#C9D1E3]">Ali Maleki</strong>, Brno
-          </div>
-          <div className="font-mono text-[11px] text-[#8F9BB5]">
-            Peer-reviewed October 2026 · PM World Journal
-          </div>
-        </div>
-      </footer>
-
-      {/* Tri-Agent Squad AI Clinical Brief Modal */}
-      <TriAgentModal
-        isOpen={isTriAgentModalOpen}
-        onClose={() => setIsTriAgentModalOpen(false)}
-        brief={triAgentBrief}
-        evaluation={evaluation}
-        projectName={mode === 'project' ? 'Enterprise Capital Transformation' : 'Digital SaaS Platform'}
-      />
-    </div>
-  );
-}
 
       {/* 3. FOOTER */}
       <footer className="border-t border-[#24304B] py-5 px-6 sm:px-10 text-xs text-[#8F9BB5] bg-[#0A0F1D]">
