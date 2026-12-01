@@ -31,12 +31,14 @@ A product's risk profile transforms across its lifecycle. The PrdModule establis
      (D1–D5 Rubric)                    (F1–F5 Rubric)                    (C1–C5 Rubric)
 ```
 
-### The Phase Branching Rule
-- **Phase 1: Discovery (`PrdDisc` D1–D5):** Applied before product-market fit. Evaluates problem severity, qualitative customer discovery depth, prototype validation cadence, and willingness to pay.
-- **Phase 2: PMF & Retention (`PrdFit` F1–F5):** Applied during initial traction. Evaluates retention curve flattening, habituation, feedback loop velocity, and unit economics.
-- **Phase 3: Scale & Platform (`PrdScale` C1–C5):** Applied during enterprise scaling. Evaluates feature bloat, Net Revenue Retention (NRR), cycle time bureaucracy, and infrastructure gross margins.
-
-In all three phases, the **Product Operating Model (`PrdOps` S1–S5)** runs as the vertical anchor (Y-axis), assessing team empowerment and discovery habits.
+### The Phase Branching Rule & Locked Nonlinear Penalties
+- **Part 1 — Strategic Product Governance (`PrdGov` G1–G5, 0–100 pts):** Constant vertical anchor (Y-axis) across all 3 Product Phases.
+- **Phase 1: Discovery & 0-to-1 Validation (`PrdDel` P1–P5):** Evaluates customer discovery velocity, experiment cycle latency, problem-solution fit signal, prototype fidelity, and team validation alignment.
+  - *Locked Penalty:* `if (P1 === 25 && P4 >= 14) PrdDel = Math.min(100, rawPrdDel + 12)`
+- **Phase 2: PMF & Retention (`PrdDel` P1–P5):** Evaluates cohort retention & churn dynamics, core funnel activation rate, value stickiness, feature concentration vs. bloat, and organic referral.
+  - *Locked Penalty:* `if (P1 === 25 && P2 >= 13) PrdDel = Math.min(100, rawPrdDel + 12)`
+- **Phase 3: Scale & Expansion (`PrdDel` P1–P5):** Evaluates unit economics (LTV/CAC), discovery-to-release cycle time, telemetry observability, platform scalability, and team flow.
+  - *Locked Penalty:* `if (P1 === 25 && P4 >= 14) PrdDel = Math.min(100, rawPrdDel + 12)`
 
 ---
 
@@ -81,7 +83,8 @@ Mapping **Product Operating Model Risk (`PrdOps`, Y-Axis)** against **Product De
 
 ## 4. Documentation Index
 
-- [Product Operating Model Rubric (S1–S5)](./prd-ops.md)
-- [Phase 1: Pre-PMF Customer Discovery Rubric (D1–D5)](./prd-disc.md)
-- [Phase 2: PMF & Retention Dynamics Rubric (F1–F5)](./prd-fit.md)
-- [Phase 3: Platform Scalability & Churn Rubric (C1–C5)](./prd-scale.md)
+- [Complete Locked DGRF Diagnostic Rubric](../../docs/dgrf-diagnostic-rubric.md)
+- [Strategic Product Governance Rubric (PrdGov: G1–G5)](./prd-ops.md)
+- [Phase 1: Discovery & 0-to-1 Validation Rubric (P1–P5)](./prd-disc.md)
+- [Phase 2: PMF & Retention Rubric (P1–P5)](./prd-fit.md)
+- [Phase 3: Scale & Expansion Rubric (P1–P5)](./prd-scale.md)

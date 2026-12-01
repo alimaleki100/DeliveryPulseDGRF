@@ -1,110 +1,64 @@
-# DGRF PrjDel Live: Active Delivery Execution & Telemetry Rubric (O1–O5)
+# DGRF PrjDel Live: In-Flight Delivery Telemetry Rubric (O1–O5)
 
-The **Operational Delivery (`PrjDel` Live)** vector evaluates the real-time execution health, engineering throughput, defect dynamics, and psychological safety of an active enterprise IT program. Grounded in Earned Value Management (EVM) and DORA metrics, it provides an objective operational counterweight to structural governance assumptions.
+The **In-Flight / Live Delivery (`PrjLive`)** vector (0–100 pts) evaluates **observed execution telemetry** during Phase 2 of Enterprise Project Health Assessment.
+
+$$\text{PrjDel}_{\text{live}} = \sum_{j=1}^{5} O_j \in [0, 100]$$
 
 ---
 
 ## Dimension Overview
 
-| Dimension | Domain | Anchor Scores (L1 $\to$ L4) | Max Points | Primary Theoretical Foundation |
-| :--- | :--- | :--- | :--- | :--- |
-| **O1** | **Schedule Critical Path Drift** | 3, 10, 18, **25** | 25 | EVM Schedule Performance Index (SPI) & Critical Path Method |
-| **O2** | **Acceptance & Defect Inflow Dynamics** | 3, 8, 14, **20** | 20 | Software Reliability Growth Models & Defect Escape Rates |
-| **O3** | **Capital Efficiency & Cost Variance** | 3, 8, 14, **20** | 20 | EVM Cost Performance Index (CPI) & Run-Rate Sustainability |
-| **O4** | **Team Morale, Flow & Attrition Risk** | 2, 6, 11, **15** | 15 | Psychological Safety (Edmondson, 2018) & Cognitive Overload |
-| **O5** | **Reporting Integrity & The "Mum Effect"** | 3, 8, 14, **20** | 20 | The Mum Effect & The "Watermelon Effect" (Keil & Robey, 1999) |
-
-$$\text{Base}_{\text{del}} = \sum_{j=1}^5 O_j \in [14, 100]$$
+| Code | Dimension | Levels (0 / 1 / 2 / 3) | Max Points |
+| :--- | :--- | :---: | :---: |
+| **O1** | Schedule Drift & Critical Path Delay | 0, 8, 16, **25** | 25 |
+| **O2** | Budget Burn Velocity vs. Earned Value | 0, 7, 13, **20** | 20 |
+| **O3** | Defect Density & Unplanned Regression | 0, 7, 14, **20** | 20 |
+| **O4** | Team Cognitive Load & Key-Person Risk | 0, 7, 14, **20** | 20 |
+| **O5** | Stakeholder Misalignment & Friction | 0, 5, 10, **15** | 15 |
 
 ---
 
-## O1: Schedule Critical Path Drift
+## O1: Schedule Drift & Critical Path Delay (Max: 25 pts)
 
-- **Maximum Weight:** 25 points
-- **Theoretical Basis:** Critical Path Method (CPM) and Earned Value Management Schedule Variance ($SV = EV - PV$). When critical path milestones slip, non-critical activities cannot compensate; schedule compression tactics inevitably degrade quality.
-- **Traceable Telemetry:** CPM Network Schedule, Baseline vs Forecast Milestones, Sprint Velocity Burndown, Critical Path Slack Tracking.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **On Schedule / Ahead ($\text{SPI} \ge 0.98$)** | Zero slippage on critical path milestones. Critical path float is stable or increasing. Delivery cadence matches or exceeds baseline forecast. | Critical path milestone variance $< 5\%$; $\text{SPI} \ge 0.98$; zero baseline re-anchoring required. |
-| **L2** | **10** | **Minor Recoverable Slippage ($0.90 \le \text{SPI} < 0.98$)** | Minor delay ($5\text{--}15\%$) on non-critical path or recoverable critical path items using available float without compressing test phases. | Critical path variance $5\text{--}15\%$; schedule recovery plan verified without overtime crunch. |
-| **L3** | **18** | **Substantial Critical Path Delay ($0.75 \le \text{SPI} < 0.90$)** | Critical path delayed by $15\text{--}30\%$. Buffer sprints exhausted; management compresses system integration or testing phase to protect date. | Milestone slip $15\text{--}30\%$; test execution window reduced by $> 25\%$; cosmetic baseline resets. |
-| **L4** | **25** | **Critical Path Breakdown ($\text{SPI} < 0.75$)** | Critical path broken ($> 30\%$ slip). Multiple cosmetic re-baselining events masking persistent stall. Deliverable target dates mathematically impossible. | Critical path variance $> 30\%$; $\ge 2$ unapproved baseline resets in previous quarter; $\text{SPI} < 0.75$. |
+| **0** | **0** | On Schedule (SPI >= 0.95) | Milestones hitting baseline dates with healthy critical path float. | Schedule Performance Index >= 0.95; zero critical path milestone slippage. |
+| **1** | **8** | Minor Micro-Slips (<10%) | Minor task delays absorbed without impacting final go-live date. | Non-critical tasks delayed 1–2 weeks; recovery plan active within current sprint. |
+| **2** | **16** | Critical Path Slipping (10–25%) | Key integration milestones slipping; go-live date at high risk. | SPI between 0.75 and 0.89; sequential bottlenecks pushing UAT start date. |
+| **3** | **25** | Runaway Schedule Delay (>25%) | Severe multi-month slippage; baseline dates no longer credible. | SPI < 0.75; repeated re-baselining without root-cause resolution. |
 
----
+## O2: Budget Burn Velocity vs. Earned Value (Max: 20 pts)
 
-## O2: Acceptance & Defect Inflow Dynamics
-
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** Software Reliability Engineering (Musa, 1999). A widening delta between defect discovery and defect resolution signals an impending quality collapse and technical debt explosion.
-- **Traceable Telemetry:** User Acceptance Testing (UAT) First-Time Pass Rate, Defect Arrival vs Burn-Down Curve, P1/P2 Defect Aging, Automated Test Flakiness Index.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Net-Negative Inflow / Flawless UAT** | Defect resolution significantly outpaces discovery. High test automation coverage ($>85\%$). Zero P1 (showstopper) open defects at milestone gate. | UAT first-time pass rate $> 95\%$; zero open P1 defects; defect closure rate $> 1.25\times$ arrival rate. |
-| **L2** | **8** | **Stable Defect Equilibrium** | Defect discovery matches resolution rate. Manageable P2/P3 defect backlog with agreed workarounds; no P1 blockers active. | UAT pass rate $85\text{--}94\%$; P1 defects resolved within 24-hour SLA; zero architectural release blockers. |
-| **L3** | **14** | **Defect Arrival Outpacing Resolution** | Defect discovery exceeds burn-down. P1 defects accumulating into milestone release dates; regression test suites failing or frequently skipped. | UAT pass rate $65\text{--}84\%$; active P1 backlog growing week-over-week; defect escape rate to staging $> 20\%$. |
-| **L4** | **20** | **Catastrophic Quality Crisis** | Uncontrolled defect explosion. Formal testing bypassed or sign-offs coerced to hit arbitrary dates; core platform stability failing in staging environments. | UAT pass rate $< 65\%$; $\ge 5$ active P1 release blockers; testing bypassed; critical regressions deployed. |
+| **0** | **0** | Optimal Cost Efficiency (CPI >= 0.95) | Burn rate strictly matches completed, verified deliverables. | Cost Performance Index >= 0.95; forecast at completion within approved budget. |
+| **1** | **7** | Controlled Variance (CPI 0.85–0.94) | Slight overrun (<10%) explainable by approved scope/rate adjustments. | CPI 0.85–0.94; variance tracked and covered within contingency reserve. |
+| **2** | **13** | Accelerating Burn (CPI 0.75–0.84) | High spend rate outpacing working software output. | CPI 0.75–0.84; burning >80% of budget while <55% of scope is verified. |
+| **3** | **20** | Runaway Burn / Overrun (CPI < 0.75) | Severe budget depletion requiring emergency executive refinancing. | CPI < 0.75; funds will exhaust completely prior to system cutover. |
 
----
+## O3: Defect Density & Unplanned Regression (Max: 20 pts)
 
-## O3: Capital Efficiency & Cost Variance (CPI)
-
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** EVM Cost Performance Index ($\text{CPI} = \frac{EV}{AC}$). A project burning capital faster than it delivers verified business capability will face emergency liquidity exhaustion regardless of executive goodwill.
-- **Traceable Telemetry:** Monthly Actual Cost (AC), Earned Value (EV), Cost Performance Index (CPI), Burn Rate Runway Projections.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Optimal Capital Efficiency ($\text{CPI} \ge 0.98$)** | Financial burn rate strictly mirrors verified delivered value. Minimal contractor over-billing or unbudgeted infrastructure costs. | $\text{CPI} \ge 0.98$; Cost Variance ($CV$) within $\pm 2\%$ of planned expenditure. |
-| **L2** | **8** | **Minor Budget Variance ($0.90 \le \text{CPI} < 0.98$)** | Minor cost overruns ($5\text{--}10\%$) with identified root causes (e.g., temporary cloud scaling or specialized tool licensing) and active mitigation. | $\text{CPI} \in [0.90, 0.97]$; projected Estimate at Completion (EAC) within approved contingency. |
-| **L3** | **14** | **Severe Capital Bleed ($0.75 \le \text{CPI} < 0.90$)** | Substantial budget burn without proportional software capability delivered. High vendor billing for rework and defect remediation. | $\text{CPI} \in [0.75, 0.89]$; EAC exceeds approved budget + contingency; cash runway reduced by $> 25\%$. |
-| **L4** | **20** | **Runaway Burn Rate ($\text{CPI} < 0.75$)** | Acute cash burn crisis. Project will exhaust allocated capital months before target release, requiring emergency board-level capital replenishment. | $\text{CPI} < 0.75$; unbudgeted contractor headcount surge; imminent capital exhaustion within 60 days. |
+| **0** | **0** | Low Defect Rate / Zero Blockers | Automated regression passing; zero open Severity-1/2 defects. | Defect escape rate minimal; fixes verified within 24 hours without side effects. |
+| **1** | **7** | Manageable Defect Backlog | Normal QA bug discovery rate; triage keeping pace with build. | Bugs logged and closed steadily per sprint; zero architectural rework needed. |
+| **2** | **14** | High Reopen & Regression Rate | Fixing one module breaks adjacent workflows; UAT stalled. | >25% of closed defects reopen; integration testing blocked by unstable builds. |
+| **3** | **20** | Systemic Build Failure | Unstable codebase; critical data corruption or security flaws in UAT. | Showstopper defects accumulating faster than team can triage; cutover impossible. |
 
----
+## O4: Team Cognitive Load & Key-Person Risk (Max: 20 pts)
 
-## O4: Team Morale, Flow & Attrition Risk
-
-- **Maximum Weight:** 15 points
-- **Theoretical Basis:** Psychological Safety in High-Performing Teams (Edmondson, 2018) and Sustainable Pace (Beck, 2001). Chronic overtime and heroics cause key-person cognitive exhaustion, leading to sudden departures of critical system architects.
-- **Traceable Telemetry:** Voluntary Engineering Attrition Rate, Overtime / Weekend PR Commit Frequency, Anonymous Pulse Survey Psychological Safety Score, PR Review Latency.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **2** | **Sustainable Cadence & Psychological Safety** | Sustainable 40-hour work week. High psychological safety; engineering candidly discusses mistakes. Zero voluntary departures in lead roles. | Voluntary attrition $< 5\%$; weekend commits $< 2\%$; team pulse score $> 8.5/10$. |
-| **L2** | **6** | **Occasional Release Crunch / Stable Core** | Predictable, temporary overtime during major milestone release windows. Core technical leads committed and engaged. | Voluntary attrition $5\text{--}12\%$; weekend commits $< 10\%$; team pulse score $7.0\text{--}8.4/10$. |
-| **L3** | **11** | **Chronic Crunch ($> 50\text{ hrs/wk}$)** | Persistent overtime across multiple consecutive sprints. Rising cynicism; lead engineers expressing frustration and actively interviewing. | Voluntary attrition $13\text{--}25\%$; weekend commits $> 20\%$; key system architect resignations threatened. |
-| **L4** | **15** | **Acute Burnout & Lead Resignations** | Toxic blame culture; departure of irreplaceable core technical architects and tech leads; engineering paralysis and severe cynicism. | Voluntary attrition $> 25\%$; key lead architects departed; engineering team in active revolt. |
+| **0** | **0** | High Psychological Safety & Sustainable Pace | Balanced workload, pair/code reviews, and zero single points of failure. | Overtime <5%; documentation current; no single engineer holds exclusive system knowledge. |
+| **1** | **7** | Manageable Delivery Crunch | Temporary sprint crunch near milestones; team morale remains solid. | Occasional peak effort before demos, followed by recovery capacity. |
+| **2** | **14** | Chronic Firefighting & Silos | Sustained overtime; heavy reliance on 1–2 "hero" architects. | Key lead working 60+ hrs/week; if one architect leaves, delivery halts. |
+| **3** | **20** | Burnout & Attrition Crisis | Key engineers resigning mid-flight; institutional knowledge lost. | Active turnover on critical path roles; remaining team paralyzed by technical debt. |
 
----
+## O5: Stakeholder Misalignment & Friction (Max: 15 pts)
 
-## O5: Reporting Integrity & The "Mum Effect"
-
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** The "Mum Effect" (unwillingness to transmit bad news up the corporate hierarchy; Keil & Robey, 1999) and the "Watermelon Effect" (dashboards show Green on the outside while engineering is Red on the inside).
-- **Traceable Telemetry:** Audit Delta between PMO Dashboard RAG Status and Raw Jira/Git Repository Metrics, Frequency of Bad News Escalation.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Radical Candor & Unfiltered Truth** | Bad news is surfaced immediately and rewarded. Steering reports reflect raw engineering metrics without cosmetic filtering. | PMO dashboard RAG status matches engineering telemetry within 24 hours; blockers escalated immediately. |
-| **L2** | **8** | **Balanced Administrative Smoothing** | Minor administrative smoothing of friction, but all fundamental technical impediments and risks are honestly escalated to leadership. | Minor lag ($< 1$ sprint) in reporting minor variance; all P1 risks escalated in steering materials. |
-| **L3** | **14** | **Pronounced "Watermelon Effect"** | PMO status reports Green or Amber-Green, while engineering Slack channels and Jira show critical blockers, missed sprints, and panic. | Discrepancy between dashboard (Green) and actual defect backlog / velocity ($> 20\%$ variance). |
-| **L4** | **20** | **Systemic Metric Fabrication** | Deliberate suppression of bad news; punitive response to engineers who report delays; fabricated milestone sign-offs; complete executive detachment. | Documented suppression of risk audits; gag orders on status reports; cosmetic milestone "done" definitions. |
-
----
-
-## Operational Interaction Rule
-
-$$\text{Penalty}_{\text{del}} = \begin{cases} 10 & \text{if } O_1 = 25 \land O_2 \ge 14 \\ 0 & \text{otherwise} \end{cases}$$
-
-$$\text{Score}_{\text{del}} = \min\left(100, \, \text{Base}_{\text{del}} + \text{Penalty}_{\text{del}}\right)$$
+| **0** | **0** | Transparent Cadence & High Trust | Regular sprint demos with constructive, rapid business feedback. | Business SMEs actively participate in demos and sign off on completed stories weekly. |
+| **1** | **5** | Occasional Priority Friction | Minor debates over backlog order resolved in bi-weekly reviews. | Stakeholder expectations managed smoothly with transparent status reporting. |
+| **2** | **10** | Status Distortion ("Watermelon" Reporting) | Green status reports masking red operational realities until late. | Mid-level leads filter bad news; leadership blindsided by sudden UAT delays. |
+| **3** | **15** | Open Escalation & Blame Warfare | Hostile governance meetings; business and vendors trading blame. | Formal contractual disputes threatened; stakeholders refusing to attend UAT sign-off. |

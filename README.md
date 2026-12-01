@@ -83,35 +83,38 @@ The framework models the escalating cost of remediation across the project lifec
 
 ---
 
-## 🧮 Mathematical Scoring Engine & Interaction Rules
+## 🧮 Mathematical Scoring Engine & Locked Diagnostic Rubric
 
-### Structural Governance (`PrjGov`: D1–D5)
-- **D1 Decision Authority & Executive Mandate:** $3, 10, 18, \mathbf{25}$ (Max 25)
-- **D2 Procurement Architecture & Vendor Risk Allocation:** $3, 9, 15, \mathbf{20}$ (Max 20)
-- **D3 Scope Governance & Baseline Integrity:** $3, 9, 15, \mathbf{20}$ (Max 20)
-- **D4 Risk Management & Contingency Governance:** $3, 8, 14, \mathbf{20}$ (Max 20)
-- **D5 Architectural Complexity & Dependency Drag:** $2, 7, 11, \mathbf{15}$ (Max 15)
+> **Full Locked Rubric:** See [`docs/dgrf-diagnostic-rubric.md`](docs/dgrf-diagnostic-rubric.md) for all questions, Level 0–3 options, and hover criteria across both modes and all lifecycle phases.
 
-$$\text{Penalty}_{\text{gov}} = \begin{cases} 10 & \text{if } D_1 = 25 \land D_2 \ge 15 \\ 0 & \text{otherwise} \end{cases}$$
-$$\text{Score}_{\text{gov}} = \min\left(100, \sum_{i=1}^5 D_i + \text{Penalty}_{\text{gov}}\right)$$
+### Mode 1: Project Health Assessment (`DGRF-Project`)
+- **Part 1 — Structural Governance (`PrjGov`, D1–D5, 0–100 pts)** *(applies to both Pre-Flight Scoping and In-Flight / Live Delivery)*:
+  - **D1 Decision Authority & Executive Mandate:** `0, 8, 16, 25` (Max 25)
+  - **D2 Procurement Architecture & Vendor Risk Allocation:** `0, 7, 13, 20` (Max 20)
+  - **D3 Scope Governance & Baseline Integrity:** `0, 7, 14, 20` (Max 20)
+  - **D4 Contingency & Reserve Governance:** `0, 7, 14, 20` (Max 20)
+  - **D5 Architectural Complexity & Legacy Drag:** `0, 5, 10, 15` (Max 15)
+- **Part 2 — Operational Delivery (`PrjDel`, O1–O5, 0–100 pts)**:
+  - **Phase 1: Pre-Flight Scoping (`PrjPreFlight`):** O1 Schedule Realism & Critical Path Feasibility (`0, 8, 16, 25`), O2 Budget & Resource Estimation Integrity (`0, 7, 13, 20`), O3 Quality & Test Environment Readiness (`0, 7, 14, 20`), O4 Team Allocation & Skill Readiness (`0, 7, 14, 20`), O5 Stakeholder & Operational Readiness Alignment (`0, 5, 10, 15`).
+  - **Phase 2: In-Flight / Live Delivery (`PrjLive`):** O1 Schedule Drift & Critical Path Delay (`0, 8, 16, 25`), O2 Budget Burn Velocity vs. Earned Value (`0, 7, 13, 20`), O3 Defect Density & Unplanned Regression (`0, 7, 14, 20`), O4 Team Cognitive Load & Key-Person Risk (`0, 7, 14, 20`), O5 Stakeholder Misalignment & Friction (`0, 5, 10, 15`).
 
-### Operational Delivery (`PrjDel` Live: O1–O5)
-- **O1 Schedule Integrity & Milestone Drift:** $3, 10, 18, \mathbf{25}$ (Max 25)
-- **O2 Product Acceptance & Defect Friction:** $3, 8, 14, \mathbf{20}$ (Max 20)
-- **O3 Capital Efficiency & Burn-to-Value:** $3, 8, 14, \mathbf{20}$ (Max 20)
-- **O4 Team Sustainability & Key-Person Exposure:** $2, 6, 11, \mathbf{15}$ (Max 15)
-- **O5 Reporting Integrity & Bad-News Visibility:** $3, 8, 14, \mathbf{20}$ (Max 20)
+### Mode 2: Product Health Assessment (`DGRF-Product / PrdModule`)
+- **Part 1 — Strategic Product Governance (`PrdGov`, G1–G5, 0–100 pts)** *(constant across all 3 Product Phases)*:
+  - **G1 Strategic Vision & Executive Alignment:** `0, 8, 16, 25` (Max 25)
+  - **G2 Dynamic Capital & Resource Allocation:** `0, 7, 13, 20` (Max 20)
+  - **G3 Discovery Autonomy & Product Trio Authority:** `0, 7, 14, 20` (Max 20)
+  - **G4 Technical Debt & Architectural Capacity:** `0, 7, 14, 20` (Max 20)
+  - **G5 Regulatory, Privacy & Platform Compliance:** `0, 5, 10, 15` (Max 15)
+- **Part 2 — Operational Traction & Flow (`PrdDel`, P1–P5, 0–100 pts)** *(dynamically switches by Product Phase)*:
+  - **Phase 1: Discovery & 0-to-1 Validation:** P1 Customer Discovery Velocity, P2 Experiment Cycle & Pivot Latency, P3 Problem-Solution Fit Signal, P4 Prototype Fidelity & Technical Waste, P5 Team Validation Alignment.
+  - **Phase 2: Product-Market Fit (PMF) & Retention:** P1 Cohort Retention & Churn Dynamics, P2 Core Funnel Activation Rate, P3 Value Stickiness & Engagement Depth, P4 Feature Usage Concentration vs. Bloat, P5 User Friction & Organic Referral.
+  - **Phase 3: Scale & Expansion:** P1 Unit Economics — LTV/CAC, P2 Cycle Time from Discovery to Value Release, P3 Telemetry & Quantitative Observability, P4 Platform Scalability & Incident Drag, P5 Team Flow & Cognitive Context Switching.
 
-$$\text{Penalty}_{\text{del}} = \begin{cases} 10 & \text{if } O_1 = 25 \land O_2 \ge 14 \\ 0 & \text{otherwise} \end{cases}$$
-$$\text{Score}_{\text{del}} = \min\left(100, \sum_{j=1}^5 O_j + \text{Penalty}_{\text{del}}\right)$$
-
-### Pre-Contract Scoping Sensor (`PrjPreFlight`: P1–P5)
-When `Phase == phase_zero`, $\text{PrjDel}$ dynamically routes to $\text{PrjPreFlight}$:
-- **P1 Deadline Realism (Planning Fallacy):** $3, 10, 18, \mathbf{25}$
-- **P2 Requirement Maturity:** $3, 8, 14, \mathbf{20}$
-- **P3 Budget Fidelity:** $3, 8, 14, \mathbf{20}$
-- **P4 Dedicated Resource Commitment:** $2, 6, 11, \mathbf{15}$
-- **P5 Definition of Done Alignment:** $3, 8, 14, \mathbf{20}$
+### Locked Nonlinear Penalty Formulas
+1. **Project Mode:** `if (D1 === 25 && D2 >= 13) PrjGov = Math.min(100, rawPrjGov + 10)`
+2. **Product — Discovery Phase:** `if (P1 === 25 && P4 >= 14) PrdDel = Math.min(100, rawPrdDel + 12)`
+3. **Product — PMF Phase:** `if (P1 === 25 && P2 >= 13) PrdDel = Math.min(100, rawPrdDel + 12)`
+4. **Product — Scale Phase:** `if (P1 === 25 && P4 >= 14) PrdDel = Math.min(100, rawPrdDel + 12)`
 
 ---
 
@@ -135,21 +138,21 @@ DeliveryPulseDGRF/
 ├── README.md                      # Comprehensive overview & PMWJ published paper guide
 ├── LICENSE                        # MIT License
 │
-├── core/                          # Pure theoretical models, schemas & rubrics
+├── core/                          # Pure theoretical models, schemas & locked rubrics
 │   ├── prj/
 │   │   ├── README.md              # PrjModule architecture and dimension guide
 │   │   ├── prj-phase.md           # Project lifecycle gates & dynamic routing
-│   │   ├── prj-gov.md             # D1–D5 structural governance scoring rubric
-│   │   ├── prj-del-live.md        # O1–O5 active delivery EVM telemetry guide
-│   │   ├── prj-del-preflight.md   # P1–P5 pre-contract baseline assumption rubric
+│   │   ├── prj-gov.md             # D1–D5 structural governance scoring rubric (0–100 pts)
+│   │   ├── prj-del-live.md        # O1–O5 in-flight live delivery rubric (0–100 pts)
+│   │   ├── prj-del-preflight.md   # O1–O5 pre-flight scoping readiness rubric (0–100 pts)
 │   │   └── schemas/               # JSON schemas (prj-gov, prj-del-live, prj-del-preflight)
 │   └── prd/
 │       ├── README.md              # PrdModule roadmap & operating model
 │       ├── prd-phase.md           # Product maturity gates & adaptive branching
-│       ├── prd-ops.md             # S1–S5 product operating model & empowered teams
-│       ├── prd-disc.md            # D1–D5 Phase 1: Pre-PMF customer discovery
-│       ├── prd-fit.md             # F1–F5 Phase 2: PMF, retention curves & organic pull
-│       └── prd-scale.md           # C1–C5 Phase 3: Platform scalability & gross margins
+│       ├── prd-ops.md             # G1–G5 strategic product governance rubric (PrdGov)
+│       ├── prd-disc.md            # P1–P5 Phase 1: Discovery & 0-to-1 validation
+│       ├── prd-fit.md             # P1–P5 Phase 2: PMF & retention
+│       └── prd-scale.md           # P1–P5 Phase 3: Scale & expansion
 │
 ├── fixtures/                      # Section 8 JSON benchmark fixtures
 │   ├── case-a-bi-modernization.json
@@ -157,14 +160,15 @@ DeliveryPulseDGRF/
 │   └── case-c-modular-enterprise-solution.json
 │
 ├── docs/
+│   ├── dgrf-diagnostic-rubric.md  # Canonical locked DGRF rubric & penalty formulas
 │   └── paper-part1.md             # Complete manuscript: "Diagnosing Project Delivery Risk"
 │
 └── app/                           # Next.js 15 Interactive Cockpit
     ├── src/
     │   ├── app/                   # App Router pages and API routes (/evaluate, /diagnose, /lead)
     │   ├── components/            # Cockpit controls, SVG 2x2 Matrix, SVG Radar
-    │   └── lib/engine/            # prj-evaluator.ts (PMWJ mathematical scoring engine)
-    └── test/                      # Test suite verifying Section 8 cases
+    │   └── lib/engine/            # dual-mode-engine.ts & prj-evaluator.ts
+    └── test/                      # Parity & Section 8 benchmark verification suites
 ```
 
 ---

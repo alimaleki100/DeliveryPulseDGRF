@@ -41,14 +41,20 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
 
   // Active open dimension code (default to first dimension)
   const [openCode, setOpenCode] = useState<string>(dimensions[0]?.code || 'D1');
+  const [hoveredLevel, setHoveredLevel] = useState<number | null>(null);
   const dimensionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Reset open dimension to first when switching parts
   useEffect(() => {
     if (dimensions.length > 0) {
       setOpenCode(dimensions[0].code);
+      setHoveredLevel(null);
     }
   }, [activePart, mode, phase]);
+
+  useEffect(() => {
+    setHoveredLevel(null);
+  }, [openCode]);
 
   // Score keys mapped to the 5 dimensions
   const isPreFlight = isProject && phase === 'preflight';
@@ -254,6 +260,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                   role="radiogroup"
                   aria-label={dim.name}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"
+                  onMouseLeave={() => setHoveredLevel(null)}
                 >
                   {dim.options.map((opt, optIdx) => {
                     const isSelected = currentVal === opt.value;
@@ -264,6 +271,10 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                         role="radio"
                         aria-checked={isSelected}
                         tabIndex={isSelected ? 0 : -1}
+                        title={opt.criteria}
+                        onMouseEnter={() => setHoveredLevel(opt.level)}
+                        onFocus={() => setHoveredLevel(opt.level)}
+                        onBlur={() => setHoveredLevel(null)}
                         onClick={() => handleScoreSelect(idx, opt.value)}
                         onKeyDown={(e) => handleKeyDown(e, idx, optIdx, dim.options)}
                         className={`cursor-pointer rounded-option p-3.5 border transition-all duration-150 flex flex-col justify-between select-none ${
@@ -279,7 +290,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                           <h4 className="font-bold text-xs text-[#F2F5FB] leading-snug mb-1">
                             {opt.label}
                           </h4>
-                          <p className="text-[11px] text-[#A7B2CC] leading-relaxed line-clamp-2">
+                          <p className="text-[11px] text-[#A7B2CC] leading-relaxed">
                             {opt.description}
                           </p>
                         </div>
@@ -288,13 +299,29 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                   })}
                 </div>
 
-                {/* Evidence Line for Selected Level */}
-                <div className="pt-3 border-t border-[#24304B] text-xs text-[#C9D1E3] flex items-baseline gap-1.5">
-                  <span className="text-[#8F9BB5] font-semibold shrink-0">
-                    Evidence for Level {selectedOption.level}:
-                  </span>
-                  <span>{selectedOption.criteria}</span>
-                </div>
+                {/* Hover / Selected Criteria Evidence Line */}
+                {(() => {
+                  const activePreview =
+                    hoveredLevel !== null
+                      ? dim.options.find((o) => o.level === hoveredLevel) || selectedOption
+                      : selectedOption;
+                  const isHoverPreview =
+                    hoveredLevel !== null && activePreview.level !== selectedOption.level;
+                  return (
+                    <div className="pt-3 border-t border-[#24304B] text-xs text-[#C9D1E3] flex items-baseline gap-1.5">
+                      <span
+                        className={`font-semibold shrink-0 ${
+                          isHoverPreview ? 'text-[#4DB2FF]' : 'text-[#8F9BB5]'
+                        }`}
+                      >
+                        {isHoverPreview
+                          ? `Criteria for Level ${activePreview.level} (preview):`
+                          : `Criteria for Level ${activePreview.level}:`}
+                      </span>
+                      <span>{activePreview.criteria}</span>
+                    </div>
+                  );
+                })()}
               </div>
             );
           }

@@ -1,102 +1,71 @@
-# DGRF PrdScale: Phase 3 Platform Scalability & Maturity Rubric (C1–C5)
+# DGRF PrdDel Phase 3: Scale & Expansion Rubric (P1–P5)
 
-The **Platform Scalability & Maturity (`PrdScale`)** module is deployed during **Phase 3 (Enterprise Scale, Mature Products, Multi-Team Expansion)**. It assesses whether a proven product can scale its user base, infrastructure, and team organization without collapsing under the weight of feature bloat, release bureaucracy, enterprise churn, or cloud unit economic degradation.
+Applied during **Phase 3: Scale & Expansion** of Digital Product Health Assessment (`PrdDel` — 0 to 100 pts).
+
+$$\text{rawPrdDel} = \sum_{k=1}^{5} P_k \in [0, 100]$$
+
+### Locked Nonlinear Penalty Formula (Scale Phase)
+```ts
+if (P1 === 25 && P4 >= 14) {
+  PrdDel = Math.min(100, rawPrdDel + 12);
+}
+```
 
 ---
 
 ## Dimension Overview
 
-| Dimension | Domain | Anchor Scores (L1 $\to$ L4) | Max Points | Primary Theoretical Foundation |
-| :--- | :--- | :--- | :--- | :--- |
-| **C1** | **Feature Bloat & Surface Area Drag** | 3, 8, 14, **20** | 20 | The Feature Trap & Cognitive Load (Perri, 2018) |
-| **C2** | **Enterprise Churn & Net Revenue Retention** | 3, 10, 18, **25** | 25 | Enterprise NRR Economics & Cohort Expansion (Bessemer Cloud Index) |
-| **C3** | **Release Bureaucracy & Cycle Time** | 3, 8, 14, **20** | 20 | DORA Lead Time for Changes & Deployment Frequency |
-| **C4** | **Infrastructure Resilience & Traffic Spikes** | 3, 8, 14, **20** | 20 | Site Reliability Engineering (SRE) & Chaos Engineering (Beyer et al., 2016) |
-| **C5** | **Platform Cost Efficiency & Gross Margin** | 2, 6, 11, **15** | 15 | Cloud FinOps & Software Gross Margin Benchmarks (Andreesen Horowitz) |
-
-$$\text{Base}_{\text{scale}} = \sum_{p=1}^5 C_p \in [14, 100]$$
+| Code | Dimension | Levels (0 / 1 / 2 / 3) | Max Points |
+| :--- | :--- | :---: | :---: |
+| **P1** | Unit Economics & Capital Efficiency — LTV/CAC | 0, 8, 16, **25** | 25 |
+| **P2** | Cycle Time from Discovery to Value Release | 0, 7, 13, **20** | 20 |
+| **P3** | Telemetry & Quantitative Observability | 0, 7, 14, **20** | 20 |
+| **P4** | Platform Scalability & Incident Drag | 0, 7, 14, **20** | 20 |
+| **P5** | Team Flow & Cognitive Context Switching | 0, 5, 10, **15** | 15 |
 
 ---
 
-## C1: Feature Bloat & Surface Area Drag
+## P1: Unit Economics & Capital Efficiency — LTV/CAC (Max: 25 pts)
 
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** "The Escaping the Build Trap" thesis (Melissa Perri, 2018). As enterprise products mature, sales teams demand one-off custom features for individual deals. If features are never sunset, product surface area expands, increasing maintenance overhead and confusing users.
-- **Traceable Telemetry:** Percentage of Shipped Features with Zero Monthly Active Users ($< 5\%$ MAU usage), Feature Sunsetting Cadence, Code Surface Area Growth Rate.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Ruthless Pruning & Focused Surface Area** | Product leadership actively removes unused legacy features. Regular deprecation schedule; $>80\%$ of features used regularly by active customers. | $< 10\%$ of features register $< 5\%$ monthly adoption; formal deprecation policy executed annually. |
-| **L2** | **8** | **Controlled Feature Growth** | New features are evaluated strictly; occasional low-usage features retained for strategic enterprise accounts with documented justification. | $10\text{--}24\%$ of platform features register low usage; core navigation remains coherent. |
-| **L3** | **14** | **Substantial Feature Clutter** | Dozens of dead features, neglected tabs, and redundant settings menus clutter the UI. Teams afraid to delete code due to unknown customer dependencies. | $25\text{--}45\%$ of features unused; navigation requires deep nested submenus; user complaints regarding complexity. |
-| **L4** | **20** | **Catastrophic Enterprise Bloat** | Hundreds of one-off custom features built for individual legacy sales deals. Codebase impossible to navigate; massive maintenance drag. | $> 45\%$ of codebase represents dead or single-tenant features; engineering spend dominated by keeping unused features alive. |
+| **0** | **0** | Highly Efficient Growth (LTV/CAC > 3.5) | LTV/CAC > 3.5; CAC payback period < 12 months. | Strong gross margins (>75%) and net dollar retention >110% fuel profitable scale. |
+| **1** | **8** | Sustainable Unit Economics (LTV/CAC 2.5–3.0) | Healthy LTV/CAC ratio (2.5–3.0) with predictable payback timeline. | Customer acquisition and expansion economics validated across primary channels. |
+| **2** | **16** | Margin Compression (LTV/CAC < 1.5) | Rising acquisition costs eating gross margin; payback > 24 months. | Paid channels saturating; heavy discounting required to close enterprise deals. |
+| **3** | **25** | Negative Unit Economics | Business loses money on every incremental customer acquired and served. | High cloud/support COGS plus churn means scaling accelerates cash burn toward insolvency. |
 
----
+## P2: Cycle Time from Discovery to Value Release (Max: 20 pts)
 
-## C2: Enterprise Churn & Net Revenue Retention (NRR)
-
-- **Maximum Weight:** 25 points
-- **Theoretical Basis:** Bessemer Venture Partners Enterprise SaaS Metrics. In mature products, healthy growth is driven by expansion revenue from existing cohorts ($\text{NRR} > 120\%$). High enterprise churn signals underlying product degradation or failure to deliver ongoing value.
-- **Traceable Telemetry:** Net Revenue Retention (NRR) Percentage, Gross Revenue Retention (GRR), Annual Enterprise Logo Churn Rate.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **World-Class Expansion ($\text{NRR} \ge 120\%$)** | Existing accounts expand seat counts, consumption, and tier upgrades faster than churn. Strong organic account growth. | $\text{NRR} \ge 120\%$; $\text{GRR} \ge 92\%$; enterprise logo churn $< 5\%$ annually. |
-| **L2** | **10** | **Solid Retention Equilibrium ($105\% \le \text{NRR} < 120\%$)** | Sustainable account expansion offsetting minor customer attrition. Good customer health metrics. | $\text{NRR} \in [105\%, 119\%]$; $\text{GRR} \ge 85\%$; logo churn $< 10\%$. |
-| **L3** | **18** | **Contraction & Churn Vulnerability ($90\% \le \text{NRR} < 105\%$)** | Expansion revenue failing to compensate for downgrades and churn. Enterprise customers actively downsizing contracts at renewal. | $\text{NRR} \in [90\%, 104\%]$; $\text{GRR} < 80\%$; logo churn $11\text{--}20\%$. |
-| **L4** | **25** | **Severe Enterprise Attrition ($\text{NRR} < 90\%$)** | Rapid contraction. Major flagship customers terminating accounts and migrating to competitors; negative revenue momentum. | $\text{NRR} < 90\%$; enterprise logo churn $> 20\%$; active C-level customer cancellations. |
+| **0** | **0** | Continuous Deployment (<2 Weeks) | Idea to production telemetry in <2 weeks via automated CI/CD. | Feature flags, trunk-based development, and automated tests enable daily safe deploys. |
+| **1** | **7** | Predictable Bi-Weekly Releases | Reliable bi-weekly production releases with post-launch telemetry. | Smooth release train; squads ship incrementally without deployment drama. |
+| **2** | **13** | Multi-Month Release Bottlenecks | 2–3 month release cycles slowed by manual QA and staging freezes. | Batch releases create integration merge hell and slow market feedback. |
+| **3** | **20** | Feature Factory Stalemate (>6 Months) | Releases take >6 months with high rollback rates and deployment panic. | Big-bang releases require weekend war rooms and frequently break production. |
 
----
+## P3: Telemetry & Quantitative Observability (Max: 20 pts)
 
-## C3: Release Bureaucracy & Cycle Time
-
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** DORA Metrics (Accelerate, Forsgren et al., 2018). As organizations grow from 5 to 50 squads, organizational cycle time often slows to a crawl due to heavy change review boards (CAB), manual approval gates, and multi-team regression locks.
-- **Traceable Telemetry:** DORA Lead Time for Changes (commit to production), Deployment Frequency, Change Failure Rate (CFR).
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Elite Continuous Delivery (On-Demand)** | Teams deploy independently multiple times per day via automated canary pipelines and feature flags. Zero manual Change Advisory Board (CAB). | Lead time for changes $< 1$ hour; deployment frequency multiple per day; $\text{CFR} < 5\%$. |
-| **L2** | **8** | **Daily / Weekly Automated Releases** | Predictable, automated deployments scheduled daily or weekly with automated test validation and smoke testing. | Lead time for changes $1\text{--}7$ days; deployment frequency weekly; $\text{CFR} < 10\%$. |
-| **L3** | **14** | **Bi-Weekly / Monthly Release Trains** | Changes bundled into large release trains requiring manual QA sign-offs, CAB meetings, and cross-team deployment coordinators. | Lead time for changes $1\text{--}4$ weeks; deployment frequency bi-weekly/monthly; $\text{CFR} \in [10\%, 25\%]$. |
-| **L4** | **20** | **Quarterly Bureaucratic Deployments** | Painful multi-month release cycles. Manual change freeze periods, dozens of stakeholder approvals, and high weekend deployment failures. | Lead time for changes $> 1$ month; deployment frequency quarterly; $\text{CFR} > 25\%$; rollback rate $> 30\%$. |
+| **0** | **0** | End-to-End Revenue & Funnel Telemetry | Full behavioral event tracking tied directly to cohort and revenue OKRs. | Every squad tracks live funnel conversion, feature adoption, and error budgets in real time. |
+| **1** | **7** | Standard Funnel & Operational Logs | Core product funnels and infrastructure logs monitored reliably. | PMs and engineers can query user behavior without waiting on data engineering tickets. |
+| **2** | **14** | Analytics Blind Spots | Incomplete tracking; product decisions rely heavily on anecdotal sales claims. | Broken event schemas; team cannot accurately measure feature ROI or drop-off points. |
+| **3** | **20** | Completely Blind Cockpit | Zero behavioral telemetry; silent production outages discovered via angry users. | Flying completely blind; impossible to correlate code releases with user retention. |
 
----
+## P4: Platform Scalability & Incident Drag (Max: 20 pts)
 
-## C4: Infrastructure Resilience & Traffic Spikes
-
-- **Maximum Weight:** 20 points
-- **Theoretical Basis:** Google Site Reliability Engineering (Beyer et al., 2016). Enterprise platforms must gracefully handle unexpected load surges, auto-scale horizontally, and maintain strict Service Level Objectives (SLOs) without cascading outages.
-- **Traceable Telemetry:** Platform Availability (99.9x%), Mean Time to Recover (MTTR), Auto-Scaling Elasticity under $5\times$ Traffic Surge.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **3** | **Resilient Multi-Region Auto-Scaling** | Platform auto-scales seamlessly under sudden $5\times$ traffic spikes. Multi-zone redundancy with automated failover and chaos engineering validation. | System availability $\ge 99.95\%$; $\text{MTTR} < 15$ minutes; automated degradation mode handles load surges. |
-| **L2** | **8** | **Stable Elastic Cloud Architecture** | Auto-scaling handles normal business spikes; minor latency degradation during extreme peaks, but core transactions remain available. | System availability $99.90\text{--}99.94\%$; $\text{MTTR} < 1$ hour; predictable scaling profiles. |
-| **L3** | **14** | **Fragile Vertical Scaling / Hotspots** | Database locks, monolithic connection bottlenecks, or un-cached queries cause severe slowdowns or timeouts during peak business hours. | System availability $99.50\text{--}99.89\%$; $\text{MTTR} 1\text{--}4$ hours; regular manual server scaling interventions. |
-| **L4** | **20** | **Cascading Failures & Outage Blackouts** | Single service outage brings down the entire platform. Database deadlocks, cascading connection pool starvation, and multi-hour blackouts. | System availability $< 99.50\%$; $\text{MTTR} > 4$ hours; major production outages affecting enterprise SLAs monthly. |
+| **0** | **0** | Elastic Auto-Scaling (99.99% Uptime) | Multi-tenant architecture scales effortlessly under load; zero manual toil. | Automated failover, low p99 latency, and minimal on-call page fatigue. |
+| **1** | **7** | Manageable Scaling Capacity | Occasional traffic spikes handled via planned sprint infrastructure upgrades. | System reliability meets enterprise SLAs with rare minor incidents. |
+| **2** | **14** | Frequent Outages & Firefighting | Recurring downtime during peak usage; engineers stuck in reactive support. | >30% of engineering capacity consumed patching production incidents and slow queries. |
+| **3** | **20** | Architectural Collapse Under Load | Database locks and cascading failures halt customer onboarding. | Enterprise clients threatening SLA breach penalties due to chronic platform instability. |
 
----
+## P5: Team Flow & Cognitive Context Switching (Max: 15 pts)
 
-## C5: Platform Cost Efficiency & Gross Margin
-
-- **Maximum Weight:** 15 points
-- **Theoretical Basis:** Software Gross Margin Benchmarks (Andreessen Horowitz FinOps Guide). Scaled software platforms should maintain a gross margin of $75\text{--}85\%$. Runaway cloud infrastructure, unoptimized AI inference, and third-party API costs destroy platform profitability.
-- **Traceable Telemetry:** Software Gross Margin Percentage, Cost of Goods Sold (COGS) per Monthly Active User, Cloud Spend Growth Rate vs Revenue Growth Rate.
-
-### Calibration Rubric
-
-| Level | Score | Anchor Designation | Empirical Diagnostic Characteristics | Telemetry Threshold |
+| Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **L1** | **2** | **Elite Margin Efficiency ($\ge 80\%$ Gross Margin)** | Highly optimized cloud/inference architecture. Infrastructure unit cost decreases as volume scales; rigorous FinOps discipline. | Software gross margin $\ge 80\%$; cloud cost growth rate $< 0.5\times$ revenue growth rate. |
-| **L2** | **6** | **Healthy Software Margins ($70\text{--}79\%$)** | Standard cloud infrastructure expenditure; regular rightsizing audits and reserved instance discounts utilized. | Software gross margin $70\text{--}79\%$; cloud spend tracks linearly with revenue. |
-| **L3** | **11** | **Degrading Unit Economics ($55\text{--}69\%$)** | Cloud spend growing faster than top-line revenue due to un-indexed databases, un-cached queries, or unoptimized third-party API calls. | Software gross margin $55\text{--}69\%$; cloud cost per user increasing quarter-over-quarter. |
-| **L4** | **15** | **Inverted Unit Economics ($< 55\%$ Gross Margin)** | Infrastructure costs consume revenue. Inefficient computing/inference architecture makes high-volume customers unprofitable to serve. | Software gross margin $< 55\%$; negative gross margin on certain customer tiers; urgent capital burn. |
+| **0** | **0** | Stream-Aligned Autonomous Squads | Dedicated squads with clear domain boundaries and minimal dependencies. | Teams ship end-to-end value independently with high engineering satisfaction. |
+| **1** | **5** | Coordinated Cross-Squad Dependencies | Manageable dependencies resolved smoothly at lightweight sync gates. | Clear internal API contracts prevent teams from blocking one another. |
+| **2** | **10** | Fragmented Multi-Account Focus | Engineers split across 3+ competing product lines or custom client forks. | Heavy context-switching destroys deep work and doubles lead time. |
+| **3** | **15** | Organizational Paralysis & Attrition | Severe burnout, cross-team blame, and loss of principal engineers. | Adding more headcount slows delivery further due to communication overhead. |

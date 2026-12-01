@@ -21,50 +21,37 @@ Project evaluation requirements vary fundamentally across lifecycle stages. In e
 
 $$\text{PrjDel} = \begin{cases} \text{PrjPreFlight} & \text{if } \text{Phase} \in \{\text{Phase 0, Inception, Scoping, Pre-Contract}\} \\ \text{PrjLive} & \text{if } \text{Phase} \in \{\text{Active Execution, System Integration, Cutover}\} \end{cases}$$
 
-- **$\text{PrjGov}$ (D1–D5):** Evaluated continuously across all project lifecycle stages.
-- **$\text{PrjPreFlight}$ (P1–P5):** Stress-tests baseline viability before commercial commitment.
-- **$\text{PrjLive}$ (O1–O5):** Tracks real-time telemetry and execution drift in flight.
+- **$\text{PrjGov}$ (D1–D5):** Evaluated continuously across both project lifecycle phases (0–100 pts).
+- **$\text{PrjPreFlight}$ (O1–O5):** Stress-tests baseline readiness & realism before capital commit (0–100 pts).
+- **$\text{PrjLive}$ (O1–O5):** Tracks observed execution telemetry and delivery drift in flight (0–100 pts).
 
 ---
 
-## 3. Formal Mathematical Formulations
+## 3. Formal Mathematical Formulations (Locked)
 
 ### A. Base Score Calculations
-Each dimension is scored against calibrated actuarial anchors with discrete points:
+Each dimension is scored across 4 levels (Level 0–3, 0 to 100 points total per axis):
 
-$$\text{Base}_{\text{gov}} = \min\left(100, \sum_{i=1}^5 D_i\right)$$
+$$\text{rawPrjGov} = \sum_{i=1}^5 D_i \in [0, 100]$$
 
-$$\text{Base}_{\text{del}} = \begin{cases} \min\left(100, \sum_{j=1}^5 O_j\right) & \text{for PrjLive} \\[8pt] \min\left(100, \sum_{k=1}^5 P_k\right) & \text{for PrjPreFlight} \end{cases}$$
+$$\text{PrjDel} = \sum_{j=1}^5 O_j \in [0, 100]$$
 
-- **Actuarial Floor:** The absolute theoretical minimum score on either axis is **14 points** (Level 1 across all 5 dimensions: $3 + 3 + 3 + 3 + 2 = 14$).
-- **Actuarial Ceiling:** Unpenalized maximum base score is **100 points** ($25 + 20 + 20 + 20 + 15 = 100$).
-
----
-
-### B. Non-Linear Cross-Dimensional Interaction Penalties
-
-In real-world enterprise delivery, failure modes compound non-linearly. When two compounding structural or operational defects occur simultaneously, the combined systemic risk exceeds the sum of its parts.
-
-#### 1. Structural Interaction Penalty ($\text{Penalty}_{\text{gov}}$)
-When executive decision rights are paralyzed ($D_1 = 25$) and the enterprise is locked into an adversarial vendor commercial contract ($D_2 \ge 15$), vendor opportunism runs unchecked because no executive has the authority to enforce penalties or negotiate scope tradeoffs:
-
-$$\text{Penalty}_{\text{gov}} = \begin{cases} 10 & \text{if } D_1 = 25 \land D_2 \ge 15 \\ 0 & \text{otherwise} \end{cases}$$
-
-#### 2. Operational Interaction Penalty ($\text{Penalty}_{\text{del}}$)
-When critical path delay exceeds $30\%$ ($O_1 = 25$) while defect arrival outpaces remediation ($O_2 \ge 14$), delivery teams invariably attempt compression shortcuts (bypassing regression tests, deploying hotfixes), creating a catastrophic runaway quality death-spiral:
-
-$$\text{Penalty}_{\text{del}} = \begin{cases} 10 & \text{if } O_1 = 25 \land O_2 \ge 14 \\ 0 & \text{otherwise} \end{cases}$$
-
-#### Arithmetic Justification for 10-Point Magnitude
-A 10-point penalty is mathematically calibrated to push compound worst-case baseline scores sitting immediately below the decision boundary ($47\text{--}48\text{ points}$) across the $50\text{-point}$ threshold and deep into the $[40, 60]$ empirical buffer zone ($57\text{--}58\text{ points}$). This prevents pathological initiatives from hiding in "moderate risk" categories due to cosmetic smoothing of intermediate dimensions.
+- **Score Floor:** **0 points** (Level 0 across all 5 dimensions).
+- **Score Ceiling:** **100 points** ($25 + 20 + 20 + 20 + 15 = 100$).
 
 ---
 
-### C. Final Plane Coordinates
+### B. Locked Non-Linear Cross-Dimensional Interaction Penalty
 
-$$\text{Score}_{\text{gov}} = \min\left(100, \, \text{Base}_{\text{gov}} + \text{Penalty}_{\text{gov}}\right)$$
+When executive decision rights are paralyzed ($D_1 = 25$) and the enterprise is locked into an uncapped T&M or misaligned vendor contract ($D_2 \ge 13$), vendor opportunism runs unchecked because no single executive has the authority to enforce milestones or negotiate scope trade-offs:
 
-$$\text{Score}_{\text{del}} = \min\left(100, \, \text{Base}_{\text{del}} + \text{Penalty}_{\text{del}}\right)$$
+```ts
+if (D1 === 25 && D2 >= 13) {
+  PrjGov = Math.min(100, rawPrjGov + 10);
+}
+```
+
+See the complete locked diagnostic rubric in [`docs/dgrf-diagnostic-rubric.md`](../../docs/dgrf-diagnostic-rubric.md).
 
 ---
 
