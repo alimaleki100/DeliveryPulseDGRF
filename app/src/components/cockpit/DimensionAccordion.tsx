@@ -5,11 +5,12 @@ import {
   GovernanceMode,
   ProjectScores,
   ProductScores,
-  DimensionDef,
   getDimensionsForEvaluation,
 } from '@/lib/engine/dual-mode-engine';
+import { Lang, UI_COPY, localizeDimension } from '@/lib/i18n/dgrf-i18n';
 
 interface DimensionAccordionProps {
+  lang?: Lang;
   mode: GovernanceMode;
   phase: string;
   activePart: 'gov' | 'del';
@@ -21,9 +22,11 @@ interface DimensionAccordionProps {
   penaltyActive: boolean;
   penaltyMessage: string | null;
   onSeeFullResults?: () => void;
+  onResetScores?: () => void;
 }
 
 export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
+  lang = 'en',
   mode,
   phase,
   activePart,
@@ -35,9 +38,13 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
   penaltyActive,
   penaltyMessage,
   onSeeFullResults,
+  onResetScores,
 }) => {
+  const t = UI_COPY[lang];
+  const isRtl = lang === 'fa';
   const isProject = mode === 'project';
-  const dimensions = getDimensionsForEvaluation(mode, phase, activePart);
+  const rawDimensions = getDimensionsForEvaluation(mode, phase, activePart);
+  const dimensions = rawDimensions.map((d) => localizeDimension(d, mode, phase, lang));
 
   // Active open dimension code (default to first dimension)
   const [openCode, setOpenCode] = useState<string>(dimensions[0]?.code || 'D1');
@@ -97,7 +104,6 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
       const nextCode = dimensions[idx + 1].code;
       setOpenCode(nextCode);
 
-      // Smooth scroll if motion is preferred
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!prefersReducedMotion) {
         setTimeout(() => {
@@ -118,11 +124,14 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
     options: any[]
   ) => {
     let nextIdx = optIdx;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    const forwardKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const backwardKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+
+    if (e.key === forwardKey || e.key === 'ArrowDown') {
       e.preventDefault();
       nextIdx = (optIdx + 1) % options.length;
       handleScoreSelect(dimIdx, options[nextIdx].value);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    } else if (e.key === backwardKey || e.key === 'ArrowUp') {
       e.preventDefault();
       nextIdx = (optIdx - 1 + options.length) % options.length;
       handleScoreSelect(dimIdx, options[nextIdx].value);
@@ -135,16 +144,16 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
   const isPart1 = activePart === 'gov';
   const headingTitle = isPart1
     ? isProject
-      ? 'Structural governance'
-      : 'Strategic product governance'
+      ? t.part1ProjectTitle
+      : t.part1ProductTitle
     : isPreFlight
-    ? 'Baseline commitment risk'
+    ? t.part2PreflightTitle
     : isProject
-    ? 'Operational delivery'
-    : 'Operational traction & flow';
+    ? t.part2LiveTitle
+    : t.part2ProductTitle;
 
-  const part2Label = isPreFlight ? '2 · Scoping' : '2 · Delivery';
-  const continueLabel = isPreFlight ? 'Continue to scoping' : 'Continue to delivery';
+  const part2Label = isPreFlight ? t.part2ScopingTab : t.part2DeliveryTab;
+  const continueLabel = isPreFlight ? t.continueScopingBtn : t.continueDeliveryBtn;
 
   return (
     <div className="space-y-6">
@@ -152,8 +161,12 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#8F9BB5] font-semibold block mb-1">
-              STEP 1 OF 2 · PART {isPart1 ? '1' : '2'} OF 2
+            <span
+              className={`text-[11px] uppercase text-[#8F9BB5] font-semibold block mb-1 ${
+                isRtl ? '' : 'font-mono tracking-wider'
+              }`}
+            >
+              {isPart1 ? t.stepPart1Eyebrow : t.stepPart2Eyebrow}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F2F5FB] tracking-tight">
               {headingTitle}
@@ -163,6 +176,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
           {/* Part Switcher Buttons */}
           <div className="flex items-center gap-2 self-start sm:self-center bg-[#0F1626] p-1 rounded-xl border border-[#24304B]">
             <button
+              type="button"
               onClick={() => onPartChange('gov')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 isPart1
@@ -170,9 +184,10 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                   : 'text-[#A7B2CC] hover:text-[#F2F5FB] hover:bg-[#121A2E]'
               }`}
             >
-              1 · Governance
+              {t.part1Tab}
             </button>
             <button
+              type="button"
               onClick={() => onPartChange('del')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 !isPart1
@@ -186,31 +201,30 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
         </div>
 
         <p className="text-xs sm:text-sm text-[#A7B2CC]">
-          Pick the level that best matches your project today. Higher points mean higher risk.
+          {t.questionnaireSubtitle}
         </p>
       </div>
 
-      {/* Progress Bar & Counter */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-[#8F9BB5] font-mono">
-          <span>5 of 5 dimensions answered</span>
-        </div>
-        <div className="w-full h-1.5 rounded-full bg-[#1B2438] overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              isPart1 ? 'bg-[#F5B94A]' : 'bg-[#4DB2FF]'
-            }`}
-            style={{ width: '100%' }}
-          />
-        </div>
+      {/* Answered Counter & Reset */}
+      <div className="flex items-center justify-between text-xs text-[#8F9BB5]">
+        <span className={isRtl ? '' : 'font-mono'}>{t.answeredCount}</span>
+        {onResetScores && (
+          <button
+            type="button"
+            onClick={onResetScores}
+            className="text-xs font-semibold text-[#8F9BB5] hover:text-[#F2F5FB] transition-colors underline underline-offset-2"
+          >
+            {t.resetScoresBtn}
+          </button>
+        )}
       </div>
 
       {/* Penalty alert pill if active */}
       {penaltyActive && (
-        <div className="p-3.5 rounded-xl bg-[#261214] border border-[#FF8A8A]/50 text-xs text-[#FF8A8A] flex items-center gap-2.5">
+        <div className="p-3.5 rounded-xl bg-[#261214] border border-[#FF8A8A]/50 border-s-4 border-s-[#FF8A8A] text-xs text-[#FF8A8A] flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-[#FF8A8A] animate-pulse shrink-0" />
           <span>
-            <strong>Nonlinear penalty active:</strong> {penaltyMessage}
+            <strong>{t.penaltyPrefix}</strong> {penaltyMessage}
           </span>
         </div>
       )}
@@ -223,7 +237,6 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
           const selectedOption = dim.options.find((o) => o.value === currentVal) || dim.options[0];
 
           if (isOpen) {
-            // OPEN DIMENSION PANEL
             return (
               <div
                 key={dim.code}
@@ -236,7 +249,8 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
                     <span
-                      className={`font-mono font-bold text-xs px-2.5 py-1 rounded-md shrink-0 ${
+                      dir="ltr"
+                      className={`font-mono font-bold text-xs px-2.5 py-1 rounded-md shrink-0 tabular-ltr ${
                         isPart1 ? 'bg-[#F5B94A] text-[#0A0F1D]' : 'bg-[#4DB2FF] text-[#0A0F1D]'
                       }`}
                     >
@@ -250,8 +264,11 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                     </div>
                   </div>
 
-                  <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[#121A2E] text-[#C9D1E3] border border-[#24304B] shrink-0 font-medium">
-                    {currentVal} / {dim.weightLabel}
+                  <span
+                    dir="ltr"
+                    className="font-mono text-xs px-2.5 py-1 rounded-full bg-[#121A2E] text-[#C9D1E3] border border-[#24304B] shrink-0 font-medium tabular-ltr"
+                  >
+                    {currentVal} / {dim.maxPoints}
                   </span>
                 </div>
 
@@ -284,9 +301,15 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                         }`}
                       >
                         <div>
-                          <span className="text-[10px] font-mono uppercase font-bold text-[#8F9BB5] block mb-1.5">
-                            LEVEL {opt.level} · {opt.value} pts {isSelected && '· SELECTED'}
-                          </span>
+                          <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-[#8F9BB5] mb-1.5">
+                            <span className={isRtl ? '' : 'font-mono uppercase'}>
+                              {t.levelPrefix} {opt.level}
+                              {isSelected ? ` · ${t.selectedTag}` : ''}
+                            </span>
+                            <span dir="ltr" className="font-mono tabular-ltr text-[#A7B2CC]">
+                              {opt.value} {isRtl ? '' : t.ptsUnit}
+                            </span>
+                          </div>
                           <h4 className="font-bold text-xs text-[#F2F5FB] leading-snug mb-1">
                             {opt.label}
                           </h4>
@@ -308,15 +331,15 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
                   const isHoverPreview =
                     hoveredLevel !== null && activePreview.level !== selectedOption.level;
                   return (
-                    <div className="pt-3 border-t border-[#24304B] text-xs text-[#C9D1E3] flex items-baseline gap-1.5">
+                    <div className="pt-3 border-t border-[#24304B] text-xs text-[#C9D1E3] flex items-baseline gap-1.5 leading-relaxed">
                       <span
                         className={`font-semibold shrink-0 ${
                           isHoverPreview ? 'text-[#4DB2FF]' : 'text-[#8F9BB5]'
                         }`}
                       >
                         {isHoverPreview
-                          ? `Criteria for Level ${activePreview.level} (preview):`
-                          : `Criteria for Level ${activePreview.level}:`}
+                          ? t.criteriaPreviewLabel(activePreview.level)
+                          : t.criteriaSelectedLabel(activePreview.level)}
                       </span>
                       <span>{activePreview.criteria}</span>
                     </div>
@@ -333,11 +356,12 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
               type="button"
               aria-expanded={false}
               onClick={() => setOpenCode(dim.code)}
-              className="w-full text-left rounded-card bg-[#0F1626] border border-[#24304B] hover:border-[#2A3550] p-4 flex items-center justify-between gap-3 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB2FF]"
+              className="w-full text-start rounded-card bg-[#0F1626] border border-[#24304B] hover:border-[#2A3550] p-4 flex items-center justify-between gap-3 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB2FF]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className={`font-mono font-bold text-xs px-2.5 py-1 rounded-md shrink-0 ${
+                  dir="ltr"
+                  className={`font-mono font-bold text-xs px-2.5 py-1 rounded-md shrink-0 tabular-ltr ${
                     isPart1 ? 'bg-[#F5B94A]/20 text-[#F5B94A]' : 'bg-[#4DB2FF]/20 text-[#4DB2FF]'
                   }`}
                 >
@@ -349,11 +373,17 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
-                <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[#121A2E] text-[#C9D1E3] border border-[#24304B]">
-                  Level {selectedOption.level} · {currentVal} / {dim.weightLabel.replace(' pts', '')}
+                <span className="text-xs px-2.5 py-1 rounded-full bg-[#121A2E] text-[#C9D1E3] border border-[#24304B] flex items-center gap-1.5">
+                  <span>
+                    {t.levelPrefix} {selectedOption.level}
+                  </span>
+                  <span>·</span>
+                  <span dir="ltr" className="font-mono tabular-ltr">
+                    {currentVal} / {dim.maxPoints}
+                  </span>
                 </span>
                 <span className="text-xs font-semibold text-[#4DB2FF] hover:underline">
-                  Change
+                  {t.changeBtn}
                 </span>
               </div>
             </button>
@@ -377,7 +407,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
           }`}
           disabled={isPart1}
         >
-          Back
+          {t.backBtn}
         </button>
 
         {isPart1 ? (
@@ -396,7 +426,7 @@ export const DimensionAccordion: React.FC<DimensionAccordionProps> = ({
             }}
             className="px-5 py-2.5 rounded-btn bg-[#3B4BD8] hover:bg-[#4E5EEB] text-white text-xs font-semibold shadow-lg shadow-[#3B4BD8]/25 transition-all"
           >
-            See full results
+            {t.seeFullResultsBtn}
           </button>
         )}
       </div>
