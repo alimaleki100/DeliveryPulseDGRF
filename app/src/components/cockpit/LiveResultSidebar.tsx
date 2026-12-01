@@ -78,9 +78,13 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#18233A] text-[#93C5FD] border border-[#2B3B60]">
             {evaluation.mode === 'project'
               ? evaluation.phase === 'preflight'
-                ? 'Enterprise · Pre-flight'
-                : 'Enterprise · In-flight'
-              : `Product · ${evaluation.phaseName}`}
+                ? 'Project · Pre-flight'
+                : 'Project · In-flight'
+              : evaluation.phase === 'discovery'
+              ? 'Product · Discovery'
+              : evaluation.phase === 'scale'
+              ? 'Product · Scale'
+              : 'Product · Product-Market Fit'}
           </span>
         </div>
 

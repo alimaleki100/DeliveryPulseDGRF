@@ -208,15 +208,15 @@ export default function DiagnosticCockpitPage() {
                 PROJECT CONTEXT
               </span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Card 1: Project Type */}
+                {/* Card 1: What are you working on? */}
                 <div className="rounded-xl bg-[#0F1626] border border-[#24304B] p-4 flex flex-col justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-[#C9D1E3] block mb-2">
-                      Project type
+                      What are you working on?
                     </span>
                     <div
                       role="radiogroup"
-                      aria-label="Project type"
+                      aria-label="What are you working on?"
                       className="flex items-center bg-[#0B111E] p-1 rounded-lg border border-[#1E293B] gap-1"
                     >
                       <button
@@ -232,7 +232,7 @@ export default function DiagnosticCockpitPage() {
                             : 'border border-transparent text-[#8F9BB5] hover:text-[#C9D1E3]'
                         }`}
                       >
-                        Enterprise Project
+                        Project
                       </button>
                       <button
                         type="button"
@@ -247,7 +247,7 @@ export default function DiagnosticCockpitPage() {
                             : 'border border-transparent text-[#8F9BB5] hover:text-[#C9D1E3]'
                         }`}
                       >
-                        Digital Product
+                        Product
                       </button>
                     </div>
                   </div>
@@ -258,15 +258,15 @@ export default function DiagnosticCockpitPage() {
                   </p>
                 </div>
 
-                {/* Card 2: Lifecycle Phase */}
+                {/* Card 2: Which phase are you in? */}
                 <div className="rounded-xl bg-[#0F1626] border border-[#24304B] p-4 flex flex-col justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-[#C9D1E3] block mb-2">
-                      Lifecycle phase
+                      Which phase are you in?
                     </span>
                     <div
                       role="radiogroup"
-                      aria-label="Lifecycle phase"
+                      aria-label="Which phase are you in?"
                       className="flex items-center bg-[#0B111E] p-1 rounded-lg border border-[#1E293B] gap-1"
                     >
                       {mode === 'project' ? (
@@ -311,7 +311,7 @@ export default function DiagnosticCockpitPage() {
                             tabIndex={productPhase === 'discovery' ? 0 : -1}
                             onClick={() => setProductPhase('discovery')}
                             onKeyDown={(e) => handleProductPhaseKeyDown(e, 'discovery')}
-                            className={`flex-1 min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
+                            className={`flex-1 min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold leading-tight transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
                               productPhase === 'discovery'
                                 ? 'border border-[#3B82F6]/70 bg-[#172554]/50 text-[#93C5FD] shadow-sm'
                                 : 'border border-transparent text-[#8F9BB5] hover:text-[#C9D1E3]'
@@ -326,13 +326,13 @@ export default function DiagnosticCockpitPage() {
                             tabIndex={productPhase === 'pmf' ? 0 : -1}
                             onClick={() => setProductPhase('pmf')}
                             onKeyDown={(e) => handleProductPhaseKeyDown(e, 'pmf')}
-                            className={`flex-1 min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
+                            className={`flex-[1.4] min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold leading-tight transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
                               productPhase === 'pmf'
                                 ? 'border border-[#3B82F6]/70 bg-[#172554]/50 text-[#93C5FD] shadow-sm'
                                 : 'border border-transparent text-[#8F9BB5] hover:text-[#C9D1E3]'
                             }`}
                           >
-                            PMF
+                            Product-Market Fit
                           </button>
                           <button
                             type="button"
@@ -341,7 +341,7 @@ export default function DiagnosticCockpitPage() {
                             tabIndex={productPhase === 'scale' ? 0 : -1}
                             onClick={() => setProductPhase('scale')}
                             onKeyDown={(e) => handleProductPhaseKeyDown(e, 'scale')}
-                            className={`flex-1 min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
+                            className={`flex-1 min-h-[44px] px-2 py-2 rounded-md text-xs font-semibold leading-tight transition-all flex items-center justify-center text-center focus:outline-none focus:ring-2 focus:ring-[#4DB2FF] ${
                               productPhase === 'scale'
                                 ? 'border border-[#3B82F6]/70 bg-[#172554]/50 text-[#93C5FD] shadow-sm'
                                 : 'border border-transparent text-[#8F9BB5] hover:text-[#C9D1E3]'
