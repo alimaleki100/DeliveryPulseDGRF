@@ -14,7 +14,7 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
   onOpenTriAgentModal,
   isLoadingBrief = false,
 }) => {
-  const [profileView, setProfileView] = useState<'bars' | 'radar'>('bars');
+  const [radarMode, setRadarMode] = useState<'dual' | 'ten-axis'>('dual');
 
   const {
     totalGov,
@@ -34,10 +34,10 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
   const markerX = 40 + (clampedDel / 100) * 325;
   const markerY = 265 - (clampedGov / 100) * 250;
 
-  // Radar chart helper points
-  const radarCenterX = 150;
-  const radarCenterY = 140;
-  const radarRadius = 85;
+  // Radar chart helper points (viewBox 320x290)
+  const radarCenterX = 160;
+  const radarCenterY = 145;
+  const radarRadius = 92;
 
   const getRadarPoint = (index: number, total: number, percentage: number) => {
     const angle = ((Math.PI * 2) / total) * index - Math.PI / 2;
@@ -62,6 +62,14 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
     delDims
       .map((item, idx) => {
         const pt = getRadarPoint(idx, delDims.length, Math.max(4, item.normPercent));
+        return `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`;
+      })
+      .join(' ') + ' Z';
+
+  const unifiedPolygonPath =
+    dimensionBreakdown
+      .map((item, idx) => {
+        const pt = getRadarPoint(idx, dimensionBreakdown.length, Math.max(4, item.normPercent));
         return `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`;
       })
       .join(' ') + ' Z';
@@ -303,150 +311,232 @@ export const LiveResultSidebar: React.FC<LiveResultSidebarProps> = ({
         </div>
       </div>
 
-      {/* 2. PROFILE BY DIMENSION CARD */}
+      {/* 2. 10-AXIS LIVE NORMALIZED RADAR CARD (No Score / Progress Bars) */}
       <div className="rounded-card bg-[#0F1626] border border-[#24304B] p-5 shadow-2xl">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#8F9BB5] font-semibold">
-            PROFILE BY DIMENSION
+            10-AXIS LIVE NORMALIZED RADAR
           </span>
 
-          {/* Toggle: Bars | Radar */}
-          <div className="flex items-center bg-[#121A2E] p-0.5 rounded-lg border border-[#24304B]">
+          {/* Toggle: Dual Layer | 10-Axis */}
+          <div className="flex items-center bg-[#121A2E] p-0.5 rounded-lg border border-[#24304B] shrink-0">
             <button
-              onClick={() => setProfileView('bars')}
+              type="button"
+              onClick={() => setRadarMode('dual')}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ${
-                profileView === 'bars'
+                radarMode === 'dual'
                   ? 'bg-[#24304B] text-[#F2F5FB]'
                   : 'text-[#8F9BB5] hover:text-[#C9D1E3]'
               }`}
             >
-              Bars
+              Dual Layer
             </button>
             <button
-              onClick={() => setProfileView('radar')}
+              type="button"
+              onClick={() => setRadarMode('ten-axis')}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ${
-                profileView === 'radar'
+                radarMode === 'ten-axis'
                   ? 'bg-[#24304B] text-[#F2F5FB]'
                   : 'text-[#8F9BB5] hover:text-[#C9D1E3]'
               }`}
             >
-              Radar
+              10-Axis
             </button>
           </div>
         </div>
 
-        {/* View Mode: Bars */}
-        {profileView === 'bars' ? (
-          <div className="space-y-3">
-            {dimensionBreakdown.slice(0, 5).map((d) => (
-              <div key={d.code} className="flex items-center gap-3 text-xs font-mono">
-                <span className="w-6 text-[#A7B2CC] font-bold shrink-0">{d.code}</span>
-                <div className="flex-1 h-2 rounded-full bg-[#1B2438] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      d.category === 'gov' ? 'bg-[#F5B94A]' : 'bg-[#4DB2FF]'
-                    }`}
-                    style={{ width: `${Math.max(4, Math.min(100, d.normPercent))}%` }}
+        {/* SVG Radar Visualization */}
+        <div className="w-full flex flex-col items-center">
+          <svg
+            viewBox="0 0 320 290"
+            role="img"
+            aria-label={`10-Axis normalized risk radar showing governance ${totalGov} and delivery ${totalDel}`}
+            className="w-full max-w-[300px] h-auto select-none overflow-visible"
+          >
+            {/* Concentric Reference Rings at 25%, 50%, 75%, 100% */}
+            {[25, 50, 75, 100].map((ring) => {
+              const r = (radarRadius * ring) / 100;
+              const isThreshold = ring === 50;
+              return (
+                <g key={ring}>
+                  <circle
+                    cx={radarCenterX}
+                    cy={radarCenterY}
+                    r={r}
+                    fill="none"
+                    stroke={isThreshold ? '#6366F1' : '#24304B'}
+                    strokeWidth={isThreshold ? '1.2' : '1'}
+                    strokeDasharray={ring < 100 ? '2,2' : undefined}
+                    strokeOpacity={isThreshold ? '0.8' : '0.85'}
                   />
-                </div>
-                <span className="w-12 text-right text-[#C9D1E3] shrink-0">
-                  {d.value}/{d.max}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          /* View Mode: Radar */
-          <div className="w-full flex flex-col items-center">
-            <svg viewBox="0 0 300 280" className="w-full max-w-[280px] h-auto select-none">
-              {/* Concentric Reference Rings with labels 25, 50, 75 */}
-              {[25, 50, 75, 100].map((ring) => {
-                const r = (radarRadius * ring) / 100;
-                return (
-                  <g key={ring}>
-                    <circle
-                      cx={radarCenterX}
-                      cy={radarCenterY}
-                      r={r}
-                      fill="none"
-                      stroke="#24304B"
-                      strokeWidth="1"
-                      strokeDasharray={ring < 100 ? '2,2' : undefined}
-                    />
-                    {ring < 100 && (
-                      <text
-                        x={radarCenterX + 2}
-                        y={radarCenterY - r + 3}
-                        fill="#8F9BB5"
-                        fontSize="9"
-                        fontFamily="monospace"
-                      >
-                        {ring}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-
-              {/* Axis Rays and 12px Labels */}
-              {govDims.map((d, i) => {
-                const ptOuter = getRadarPoint(i, govDims.length, 100);
-                const ptLabel = getRadarPoint(i, govDims.length, 122);
-                return (
-                  <g key={d.code}>
-                    <line
-                      x1={radarCenterX}
-                      y1={radarCenterY}
-                      x2={ptOuter.x}
-                      y2={ptOuter.y}
-                      stroke="#24304B"
-                      strokeWidth="1"
-                    />
+                  {ring < 100 && (
                     <text
-                      x={ptLabel.x}
-                      y={ptLabel.y + 4}
-                      fill="#F2F5FB"
-                      fontSize="12"
-                      fontWeight="600"
+                      x={radarCenterX + 3}
+                      y={radarCenterY - r + 3}
+                      fill="#8F9BB5"
+                      fontSize="9"
                       fontFamily="JetBrains Mono, monospace"
-                      textAnchor="middle"
                     >
-                      {d.code}
+                      {ring}%
                     </text>
-                  </g>
-                );
-              })}
+                  )}
+                </g>
+              );
+            })}
 
-              {/* Polygons */}
-              <path
-                d={govPolygonPath}
-                fill="#F5B94A"
-                fillOpacity="0.25"
-                stroke="#F5B94A"
-                strokeWidth="2"
-              />
-              <path
-                d={delPolygonPath}
-                fill="#4DB2FF"
-                fillOpacity="0.25"
-                stroke="#4DB2FF"
-                strokeWidth="2"
-              />
-            </svg>
+            {radarMode === 'dual' ? (
+              <>
+                {/* 5 Paired Spokes (Gov / Del) */}
+                {govDims.map((d, i) => {
+                  const ptOuter = getRadarPoint(i, govDims.length, 100);
+                  const ptLabel = getRadarPoint(i, govDims.length, 122);
+                  const delCode = delDims[i]?.code || '';
+                  return (
+                    <g key={d.code}>
+                      <line
+                        x1={radarCenterX}
+                        y1={radarCenterY}
+                        x2={ptOuter.x}
+                        y2={ptOuter.y}
+                        stroke="#24304B"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={ptLabel.x}
+                        y={ptLabel.y + 4}
+                        fill="#C9D1E3"
+                        fontSize="11"
+                        fontWeight="600"
+                        fontFamily="JetBrains Mono, monospace"
+                        textAnchor="middle"
+                      >
+                        {d.code}/{delCode}
+                      </text>
+                    </g>
+                  );
+                })}
 
-            {/* Radar Legend */}
-            <div className="flex items-center justify-center gap-5 mt-2 text-xs">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#F5B94A]" />
-                <span className="text-[#C9D1E3]">Governance</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#4DB2FF]" />
-                <span className="text-[#C9D1E3]">Delivery</span>
-              </div>
-            </div>
+                {/* Governance Polygon (Amber) */}
+                <path
+                  d={govPolygonPath}
+                  fill="#F5B94A"
+                  fillOpacity="0.22"
+                  stroke="#F5B94A"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                {/* Delivery / Scoping Polygon (Cyan) */}
+                <path
+                  d={delPolygonPath}
+                  fill="#4DB2FF"
+                  fillOpacity="0.22"
+                  stroke="#4DB2FF"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+
+                {/* Vertex Dots */}
+                {govDims.map((d, i) => {
+                  const pt = getRadarPoint(i, govDims.length, Math.max(4, d.normPercent));
+                  return (
+                    <circle
+                      key={`gov-dot-${d.code}`}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="3.2"
+                      fill="#F5B94A"
+                      stroke="#0F1626"
+                      strokeWidth="1.2"
+                    />
+                  );
+                })}
+                {delDims.map((d, i) => {
+                  const pt = getRadarPoint(i, delDims.length, Math.max(4, d.normPercent));
+                  return (
+                    <circle
+                      key={`del-dot-${d.code}`}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="3.2"
+                      fill="#4DB2FF"
+                      stroke="#0F1626"
+                      strokeWidth="1.2"
+                    />
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                {/* 10 Individual Axis Spokes */}
+                {dimensionBreakdown.map((d, i) => {
+                  const ptOuter = getRadarPoint(i, dimensionBreakdown.length, 100);
+                  const ptLabel = getRadarPoint(i, dimensionBreakdown.length, 120);
+                  return (
+                    <g key={`${d.category}-${d.code}`}>
+                      <line
+                        x1={radarCenterX}
+                        y1={radarCenterY}
+                        x2={ptOuter.x}
+                        y2={ptOuter.y}
+                        stroke="#24304B"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={ptLabel.x}
+                        y={ptLabel.y + 4}
+                        fill={d.category === 'gov' ? '#F5B94A' : '#4DB2FF'}
+                        fontSize="11"
+                        fontWeight="600"
+                        fontFamily="JetBrains Mono, monospace"
+                        textAnchor="middle"
+                      >
+                        {d.code}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Unified 10-Axis Polygon */}
+                <path
+                  d={unifiedPolygonPath}
+                  fill="#6366F1"
+                  fillOpacity="0.22"
+                  stroke="#818CF8"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+
+                {/* Color-Coded 10-Axis Vertex Dots */}
+                {dimensionBreakdown.map((d, i) => {
+                  const pt = getRadarPoint(i, dimensionBreakdown.length, Math.max(4, d.normPercent));
+                  return (
+                    <circle
+                      key={`uni-dot-${d.category}-${d.code}`}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="3.2"
+                      fill={d.category === 'gov' ? '#F5B94A' : '#4DB2FF'}
+                      stroke="#0F1626"
+                      strokeWidth="1.2"
+                    />
+                  );
+                })}
+              </>
+            )}
+          </svg>
+
+          {/* Crisp Numeric Score Pills */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3 pt-3 border-t border-[#24304B] w-full">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#221C11] border border-[#3B2E15] text-[11px] font-mono text-[#F5B94A] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#F5B94A]" />
+              Gov: {totalGov}/100
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#102038] border border-[#1B3252] text-[11px] font-mono text-[#4DB2FF] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#4DB2FF]" />
+              {evaluation.mode === 'project' && evaluation.phase === 'preflight' ? 'Scoping' : 'Del'}: {totalDel}/100
+            </span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* 3. 72-HOUR RESET DIRECTIVE CARD */}
