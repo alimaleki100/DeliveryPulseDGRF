@@ -136,39 +136,39 @@ export const PROJECT_D1: DimensionDef<0 | 8 | 16 | 25> = {
 
 export const PROJECT_D2: DimensionDef<0 | 7 | 13 | 20> = {
   code: 'D2',
-  name: 'Procurement Architecture & Vendor Risk Allocation',
+  name: 'Delivery Commitment & Vendor / Internal SLA',
   category: 'gov',
   maxPoints: 20,
   weightLabel: '20 pts',
-  focusArea: 'Contract Structure & Vendor Alignment',
+  focusArea: 'Vendor & Internal Delivery Commitment',
   options: [
     {
       value: 0,
       level: 0,
-      label: 'Outcome-Aligned / Shared-Risk Contract',
-      description: 'Outcome-aligned contracts with clear acceptance SLAs.',
-      criteria: 'Vendor payments tied to verified working deliverables and system acceptance milestones.',
+      label: 'Binding Outcome SLA / Dedicated Capacity',
+      description: 'Outcome-aligned vendor contract OR ring-fenced internal capacity with binding delivery SLAs.',
+      criteria: 'Vendor payments tied to verified milestones, or internal teams formally committed with protected capacity and clear acceptance gates.',
     },
     {
       value: 7,
       level: 1,
-      label: 'Capped T&M with Quality Gate Sign-Offs',
-      description: 'Capped T&M with defined milestone sign-offs.',
-      criteria: 'Time & materials governed by strict sprint acceptance criteria and burn caps.',
+      label: 'Capped T&M / Planned Sprint Commitments',
+      description: 'Capped T&M with milestone sign-offs OR formal internal resource allocation with standard escalation SLAs.',
+      criteria: 'Vendor burn is capped by gate reviews, or internal dependencies are backed by approved sprint commitments.',
     },
     {
       value: 13,
       level: 2,
-      label: 'Uncapped T&M / Vague SOW',
-      description: 'Vague SOW with uncapped T&M exposure.',
-      criteria: 'Scope boundaries ambiguous; vendor bills hours without binding deliverable accountability.',
+      label: 'Uncapped T&M / "Best-Effort" Internal Support',
+      description: 'Vague SOW with uncapped T&M OR informal internal "best-effort" support with no SLA.',
+      criteria: 'Vendor bills hours without deliverable accountability, or internal teams help "when they have spare time" with zero binding dates.',
     },
     {
       value: 20,
       level: 3,
-      label: 'Conflict / Open T&M with Misaligned Profit',
-      description: 'Adversarial vendor lock-in; vendor profits from delays.',
-      criteria: 'Change requests generate high vendor margin; zero penalty for missed dates or defects.',
+      label: 'Misaligned Vendor / Uncommitted Internal Teams',
+      description: 'Adversarial vendor lock-in OR critical internal teams completely unallocated and unaccountable for delays.',
+      criteria: 'Vendor profits from delays, or internal bottleneck teams treat the project as lowest priority with zero consequence for missed dates.',
     },
   ],
 };
@@ -1799,7 +1799,7 @@ export function calculateDualModeDGRF(
         ];
 
     const penaltyMessage = govPenaltyActive
-      ? 'D1=25 (Absent / Paralyzed Sponsor) combined with D2>=13 (Uncapped T&M / Conflict) activates the +10 Nonlinear Interaction Penalty on PrjGov.'
+      ? 'D1=25 (Absent / Paralyzed Sponsor) combined with D2>=13 (Uncapped T&M / Uncommitted Internal Support) activates the +10 Nonlinear Interaction Penalty on PrjGov.'
       : null;
 
     return {

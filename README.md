@@ -90,7 +90,7 @@ The framework models the escalating cost of remediation across the project lifec
 ### Mode 1: Project Health Assessment (`DGRF-Project`)
 - **Part 1 — Structural Governance (`PrjGov`, D1–D5, 0–100 pts)** *(applies to both Pre-Flight Scoping and In-Flight / Live Delivery)*:
   - **D1 Decision Authority & Executive Mandate:** `0, 8, 16, 25` (Max 25)
-  - **D2 Procurement Architecture & Vendor Risk Allocation:** `0, 7, 13, 20` (Max 20)
+  - **D2 Delivery Commitment & Vendor / Internal SLA:** `0, 7, 13, 20` (Max 20)
   - **D3 Scope Governance & Baseline Integrity:** `0, 7, 14, 20` (Max 20)
   - **D4 Contingency & Reserve Governance:** `0, 7, 14, 20` (Max 20)
   - **D5 Architectural Complexity & Legacy Drag:** `0, 5, 10, 15` (Max 15)

@@ -18,7 +18,7 @@ if (D1 === 25 && D2 >= 13) {
 | Code | Dimension | Levels (0 / 1 / 2 / 3) | Max Points |
 | :--- | :--- | :---: | :---: |
 | **D1** | Decision Authority & Executive Mandate | 0, 8, 16, **25** | 25 |
-| **D2** | Procurement Architecture & Vendor Risk Allocation | 0, 7, 13, **20** | 20 |
+| **D2** | Delivery Commitment & Vendor / Internal SLA | 0, 7, 13, **20** | 20 |
 | **D3** | Scope Governance & Baseline Integrity | 0, 7, 14, **20** | 20 |
 | **D4** | Contingency & Reserve Governance | 0, 7, 14, **20** | 20 |
 | **D5** | Architectural Complexity & Legacy Drag | 0, 5, 10, **15** | 15 |
@@ -34,14 +34,14 @@ if (D1 === 25 && D2 >= 13) {
 | **2** | **16** | Steering Committee with Diffuse Authority | Steering committee with diffuse accountability and delayed decisions. | Decisions require multi-party consensus; no single person can kill or de-scope features. |
 | **3** | **25** | Absent / Paralyzed Sponsor | Unassigned sponsor or political deadlock; no final tie-breaker. | Sponsor has changed repeatedly or is disengaged; critical blockers sit unresolved for >30 days. |
 
-## D2: Procurement Architecture & Vendor Risk Allocation (Max: 20 pts)
+## D2: Delivery Commitment & Vendor / Internal SLA (Max: 20 pts)
 
 | Level | Points | Option | Description | Hover Criteria |
 | :---: | :---: | :--- | :--- | :--- |
-| **0** | **0** | Outcome-Aligned / Shared-Risk Contract | Outcome-aligned contracts with clear acceptance SLAs. | Vendor payments tied to verified working deliverables and system acceptance milestones. |
-| **1** | **7** | Capped T&M with Quality Gate Sign-Offs | Capped T&M with defined milestone sign-offs. | Time & materials governed by strict sprint acceptance criteria and burn caps. |
-| **2** | **13** | Uncapped T&M / Vague SOW | Vague SOW with uncapped T&M exposure. | Scope boundaries ambiguous; vendor bills hours without binding deliverable accountability. |
-| **3** | **20** | Conflict / Open T&M with Misaligned Profit | Adversarial vendor lock-in; vendor profits from delays. | Change requests generate high vendor margin; zero penalty for missed dates or defects. |
+| **0** | **0** | Binding Outcome SLA / Dedicated Capacity | Outcome-aligned vendor contract OR ring-fenced internal capacity with binding delivery SLAs. | Vendor payments tied to verified milestones, or internal teams formally committed with protected capacity and clear acceptance gates. |
+| **1** | **7** | Capped T&M / Planned Sprint Commitments | Capped T&M with milestone sign-offs OR formal internal resource allocation with standard escalation SLAs. | Vendor burn is capped by gate reviews, or internal dependencies are backed by approved sprint commitments. |
+| **2** | **13** | Uncapped T&M / "Best-Effort" Internal Support | Vague SOW with uncapped T&M OR informal internal "best-effort" support with no SLA. | Vendor bills hours without deliverable accountability, or internal teams help "when they have spare time" with zero binding dates. |
+| **3** | **20** | Misaligned Vendor / Uncommitted Internal Teams | Adversarial vendor lock-in OR critical internal teams completely unallocated and unaccountable for delays. | Vendor profits from delays, or internal bottleneck teams treat the project as lowest priority with zero consequence for missed dates. |
 
 ## D3: Scope Governance & Baseline Integrity (Max: 20 pts)
 
