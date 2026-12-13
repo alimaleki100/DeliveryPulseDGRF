@@ -12,6 +12,12 @@ export interface LeadCapturePayload {
   message?: string;
 }
 
+// Leads are forwarded to Ali's Formspree form (same inbox as the
+// alimaleki.cz contact form) so every submission lands in his email.
+// Override with LEAD_WEBHOOK_URL in Vercel env vars to change destination.
+const LEAD_ENDPOINT =
+  process.env.LEAD_WEBHOOK_URL || 'https://formspree.io/f/xyeyrowg';
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as LeadCapturePayload;
@@ -24,7 +30,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Basic email format check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
@@ -50,20 +55,49 @@ export async function POST(req: NextRequest) {
       status: 'SCHEDULED_FOR_EXECUTIVE_TRIAGE',
     };
 
-    console.log('[DeliveryPulse Lead Captured]:', JSON.stringify(leadRecord, null, 2));
+    const delivery = await fetch(LEAD_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        _subject: `DeliveryPulse lead: ${name} (${company})`,
+        _replyto: email,
+        source: 'DeliveryPulse diagnostic (pulse.alimaleki.cz)',
+        name,
+        email,
+        company,
+        role: leadRecord.role,
+        programName: leadRecord.programName,
+        quadrantId: leadRecord.diagnosticProfile.quadrantId,
+        govScore: leadRecord.diagnosticProfile.govScore,
+        delScore: leadRecord.diagnosticProfile.delScore,
+        message: leadRecord.message,
+        leadId: leadRecord.id,
+        submittedAt: leadRecord.submittedAt,
+      }),
+    });
 
-    // Simulated email dispatch notification
+    if (!delivery.ok) {
+      console.error('[DeliveryPulse Lead] delivery failed:', delivery.status);
+      return NextResponse.json(
+        { error: 'We could not deliver your request. Please email ali.maleki100@gmail.com directly.' },
+        { status: 502 }
+      );
+    }
+
     const triageConfirmation = {
       leadId: leadRecord.id,
       advisoryTier: quadrantId === 'Q1' ? 'EMERGENCY_TURNAROUND' : 'STRATEGIC_GOVERNANCE',
       estimatedResponseHours: quadrantId === 'Q1' ? 4 : 24,
-      advisorAssigned: 'Ali Maleki & Principal Governance Practice',
+      advisorAssigned: 'Ali Maleki',
     };
 
     return NextResponse.json(
       {
         success: true,
-        message: 'Executive consultation request received. An enterprise governance lead has been assigned.',
+        message: 'Request received. Ali will reply personally.',
         data: triageConfirmation,
       },
       { status: 200 }
@@ -71,7 +105,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('API /api/lead error:', error);
     return NextResponse.json(
-      { error: 'Internal Server Error processing executive lead consultation.' },
+      { error: 'Internal Server Error processing lead consultation.' },
       { status: 500 }
     );
   }
