@@ -6,18 +6,18 @@ import {
   GovernanceMode, ProjectScores, ProductScores,
   calculateDualModeDGRF, getDimensionsForEvaluation,
 } from '@/lib/engine/dual-mode-engine';
-import { Lang, QUESTIONS, UI, VERDICTS } from '@/lib/plain-copy';
+import { CHART_COPY, Lang, PHASE_COPY, QUESTIONS_BY_PHASE, UI, VERDICTS } from '@/lib/plain-copy';
 
-// Defaults for the simplified flow (phase picker removed):
-// project = 'live' (in-flight wording), product = 'discovery'.
-const PHASE: Record<GovernanceMode, string> = { project: 'live', product: 'discovery' };
+// Phase is question 2. Engine phase keys: project 'preflight'|'live',
+// product 'discovery'|'pmf'|'scale'. Default until chosen: first option.
 const PAPER = 'https://pmworldjournal.com/article/diagnosing-project-delivery-risk';
-type Screen = 'home' | 'context' | 'quiz' | 'result';
+type Screen = 'home' | 'context' | 'phase' | 'quiz' | 'result';
 
 export default function Page() {
   const [lang, setLang] = useState<Lang>('en');
   const [screen, setScreen] = useState<Screen>('home');
   const [mode, setMode] = useState<GovernanceMode>('project');
+  const [phase, setPhase] = useState('preflight');
   const [answers, setAnswers] = useState<(number | null)[]>(Array(10).fill(null));
   const [step, setStep] = useState(0);
   const [lead, setLead] = useState({ name: '', email: '', company: '' });
@@ -28,24 +28,28 @@ export default function Page() {
 
   const t = UI[lang];
   const rtl = lang === 'fa';
-  const questions = QUESTIONS[mode][lang];
+  const questions = QUESTIONS_BY_PHASE[mode][phase][lang];
 
   const evaluation = useMemo(() => {
     if (answers.some((a) => a === null)) return null;
-    const gov = getDimensionsForEvaluation(mode, PHASE[mode], 'gov');
-    const del = getDimensionsForEvaluation(mode, PHASE[mode], 'del');
+    const gov = getDimensionsForEvaluation(mode, phase, 'gov');
+    const del = getDimensionsForEvaluation(mode, phase, 'del');
     const val = (dims: typeof gov, dimIdx: number, ansIdx: number) => dims[dimIdx].options[answers[ansIdx] as number].value;
     const projectScores = {
       d1: val(gov,0,0), d2: val(gov,1,1), d3: val(gov,2,2), d4: val(gov,3,3), d5: val(gov,4,4),
-      o1: val(del,0,5), o2: val(del,1,6), o3: val(del,2,7), o4: val(del,3,8), o5: val(del,4,9),
-      p1: 0, p2: 0, p3: 0, p4: 0, p5: 0,
+      o1: phase === 'live' ? val(del,0,5) : 0, o2: phase === 'live' ? val(del,1,6) : 0,
+      o3: phase === 'live' ? val(del,2,7) : 0, o4: phase === 'live' ? val(del,3,8) : 0,
+      o5: phase === 'live' ? val(del,4,9) : 0,
+      p1: phase === 'preflight' ? val(del,0,5) : 0, p2: phase === 'preflight' ? val(del,1,6) : 0,
+      p3: phase === 'preflight' ? val(del,2,7) : 0, p4: phase === 'preflight' ? val(del,3,8) : 0,
+      p5: phase === 'preflight' ? val(del,4,9) : 0,
     } as ProjectScores;
     const productScores = {
       g1: val(gov,0,0), g2: val(gov,1,1), g3: val(gov,2,2), g4: val(gov,3,3), g5: val(gov,4,4),
       p1: val(del,0,5), p2: val(del,1,6), p3: val(del,2,7), p4: val(del,3,8), p5: val(del,4,9),
     } as ProductScores;
-    return calculateDualModeDGRF(mode, PHASE[mode], projectScores, productScores);
-  }, [answers, mode]);
+    return calculateDualModeDGRF(mode, phase, projectScores, productScores);
+  }, [answers, mode, phase]);
 
   const top3 = useMemo(() => {
     if (!evaluation) return [];
@@ -56,13 +60,18 @@ export default function Page() {
   }, [evaluation]);
 
   function chooseMode(m: GovernanceMode) {
-    setMode(m); setAnswers(Array(10).fill(null)); setStep(0); setScreen('quiz');
+    setMode(m); setPhase(PHASE_COPY[m][lang].options[0].key);
+    setAnswers(Array(10).fill(null)); setStep(0); setScreen('phase');
     track('check_context', { mode: m });
+  }
+  function choosePhase(key: string) {
+    setPhase(key); setAnswers(Array(10).fill(null)); setStep(0); setScreen('quiz');
+    track('check_phase', { mode, phase: key });
   }
   function answer(level: number) {
     const next = [...answers]; next[step] = level; setAnswers(next);
     if (step < 9) setStep(step + 1);
-    else { setScreen('result'); track('check_completed', { mode }); }
+    else { setScreen('result'); track('check_completed', { mode, phase }); }
     window.scrollTo(0, 0);
   }
   function restart() {
@@ -117,7 +126,7 @@ export default function Page() {
     } catch { setLeadState('fail'); }
   }
 
-  const qNum = screen === 'context' ? 1 : step + 2;
+  const qNum = screen === 'context' ? 1 : screen === 'phase' ? 2 : step + 3;
 
   return (
     <div dir={rtl ? 'rtl' : 'ltr'} className={rtl ? 'font-fa' : ''}>
@@ -154,14 +163,14 @@ export default function Page() {
           </main>
         )}
 
-        {(screen === 'context' || screen === 'quiz') && (
+        {(screen === 'context' || screen === 'phase' || screen === 'quiz') && (
           <main>
             <div className="mb-2 mt-9 h-1.5 bg-neutral-300">
-              <div className="h-full bg-[#c81e1e] transition-all" style={{ width: `${(qNum / 11) * 100}%` }} />
+              <div className="h-full bg-[#c81e1e] transition-all" style={{ width: `${(qNum / 12) * 100}%` }} />
             </div>
             <div className="flex justify-between text-[13px] text-neutral-500">
-              <span>{t.question} {qNum} {t.of} 11</span>
-              <span>{screen === 'context' ? t.about : questions[step].topic}</span>
+              <span>{t.question} {qNum} {t.of} 12</span>
+              <span>{screen === 'quiz' ? questions[step].topic : t.about}</span>
             </div>
             {screen === 'context' ? (
               <>
@@ -171,6 +180,15 @@ export default function Page() {
                 <Option title={t.aProduct} sub={t.aProductS} onClick={() => chooseMode('product')} />
                 <Back label={t.back} onClick={() => setScreen('home')} />
               </>
+            ) : screen === 'phase' ? (
+              <>
+                <h2 className="mb-2 mt-[22px] text-[clamp(24px,5vw,34px)] font-bold leading-tight tracking-tight">{PHASE_COPY[mode][lang].q}</h2>
+                <p className="mb-[22px] leading-relaxed text-neutral-600">{t.wording}</p>
+                {PHASE_COPY[mode][lang].options.map((opt) => (
+                  <Option key={opt.key} title={opt.t} sub={opt.s} onClick={() => choosePhase(opt.key)} />
+                ))}
+                <Back label={t.back} onClick={() => setScreen('context')} />
+              </>
             ) : (
               <>
                 <h2 className="mb-2 mt-[22px] text-[clamp(24px,5vw,34px)] font-bold leading-tight tracking-tight">{questions[step].q}</h2>
@@ -178,7 +196,7 @@ export default function Page() {
                 {questions[step].options.map((opt, i) => (
                   <Option key={i} title={opt.t} sub={opt.s} selected={answers[step] === i} onClick={() => answer(i)} />
                 ))}
-                <Back label={t.back} onClick={() => (step === 0 ? setScreen('context') : setStep(step - 1))} />
+                <Back label={t.back} onClick={() => (step === 0 ? setScreen('phase') : setStep(step - 1))} />
               </>
             )}
           </main>
@@ -199,7 +217,12 @@ export default function Page() {
               <p className="mt-3 text-[13px] text-neutral-500">{t.lowerBetter}</p>
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight">{t.top3}</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{CHART_COPY[lang].matrix}</h2>
+            <Matrix gov={evaluation.totalGov} del={evaluation.totalDel} quadrant={evaluation.quadrant.id} lang={lang} />
+            <h2 className="mt-8 text-2xl font-bold tracking-tight">{CHART_COPY[lang].radar}</h2>
+            <Radar items={evaluation.dimensionBreakdown.map((d, i) => ({ label: questions[i].topic, pct: d.normPercent }))} />
+
+            <h2 className="mt-8 text-2xl font-bold tracking-tight">{t.top3}</h2>
             {top3.map((d, i) => (
               <div key={d.code} className="border-t border-neutral-300 py-4">
                 <b className="text-[17px]">{i + 1} · {questions[d.idx].exposure}</b>
@@ -286,4 +309,88 @@ function Option({ title, sub, onClick, selected }: { title: string; sub: string;
 }
 function Back({ label, onClick }: { label: string; onClick: () => void }) {
   return <button onClick={onClick} className="mt-3.5 text-sm text-neutral-500">{label}</button>;
+}
+
+// 2x2 risk matrix (threshold 50 on both axes, matching engine quadrant logic).
+// x = delivery risk, y = governance risk. TL=Q2, TR=Q1, BL=Q3, BR=Q4.
+function Matrix({ gov, del, quadrant, lang }: { gov: number; del: number; quadrant: string; lang: Lang }) {
+  const x0 = 40, x1 = 348, y0 = 12, y1 = 272, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const cx = x0 + (Math.min(100, Math.max(0, del)) / 100) * (x1 - x0);
+  const cy = y1 - (Math.min(100, Math.max(0, gov)) / 100) * (y1 - y0);
+  const cells = [
+    { id: 'Q2', x: x0, y: y0 }, { id: 'Q1', x: mx, y: y0 },
+    { id: 'Q3', x: x0, y: my }, { id: 'Q4', x: mx, y: my },
+  ];
+  const wrap = (name: string) => {
+    const w = name.split(' ');
+    return w.length > 2 ? [w.slice(0, Math.ceil(w.length / 2)).join(' '), w.slice(Math.ceil(w.length / 2)).join(' ')] : [name];
+  };
+  return (
+    <svg viewBox="0 0 360 300" className="mt-3 w-full" role="img" aria-label={`${CHART_COPY[lang].matrix}: ${gov} / ${del}`}>
+      {cells.map((c) => (
+        <g key={c.id}>
+          <rect x={c.x} y={c.y} width={mx - x0} height={my - y0}
+            fill={quadrant === c.id ? '#f6e3e3' : '#ffffff'} stroke="#141414" strokeWidth={quadrant === c.id ? 2 : 1} />
+          {wrap(VERDICTS[lang][c.id].name).map((line, i) => (
+            <text key={i} x={c.x + (mx - x0) / 2} y={c.y + 22 + i * 14} textAnchor="middle"
+              fontSize="11" fontWeight={quadrant === c.id ? 700 : 400} fill="#444">{line}</text>
+          ))}
+        </g>
+      ))}
+      <circle cx={cx} cy={cy} r="7" fill="#c81e1e" stroke="#fff" strokeWidth="2" />
+      <text x={cx} y={cy - 12} textAnchor="middle" fontSize="11" fontWeight="700" fill="#c81e1e">
+        {CHART_COPY[lang].you} {gov} / {del}
+      </text>
+      <text x={(x0 + x1) / 2} y={294} textAnchor="middle" fontSize="11" fill="#666">{CHART_COPY[lang].delAxis}</text>
+      <text x={14} y={(y0 + y1) / 2} textAnchor="middle" fontSize="11" fill="#666"
+        transform={`rotate(-90 14 ${(y0 + y1) / 2})`}>{CHART_COPY[lang].govAxis}</text>
+    </svg>
+  );
+}
+
+// Spider/radar of the 10 dimensions, normalized risk % (outer = higher risk).
+function Radar({ items }: { items: { label: string; pct: number }[] }) {
+  const cx = 180, cy = 168, R = 104, n = items.length;
+  const pt = (i: number, r: number) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as const;
+  };
+  const poly = (r: (i: number) => number) =>
+    items.map((_, i) => pt(i, r(i)).map((v) => v.toFixed(1)).join(',')).join(' ');
+  const wrap = (label: string) => {
+    const w = label.split(' ');
+    if (label.length <= 14 || w.length < 2) return [label];
+    const mid = Math.ceil(w.length / 2);
+    return [w.slice(0, mid).join(' '), w.slice(mid).join(' ')];
+  };
+  return (
+    <svg viewBox="0 0 360 340" className="mt-1 w-full" role="img" aria-label="Radar">
+      {[0.25, 0.5, 0.75, 1].map((f) => (
+        <polygon key={f} points={poly(() => R * f)} fill="none" stroke="#d8d4cc" strokeWidth="1" />
+      ))}
+      {items.map((_, i) => {
+        const [x, y] = pt(i, R);
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#d8d4cc" strokeWidth="1" />;
+      })}
+      <polygon points={poly((i) => (Math.min(100, Math.max(0, items[i].pct)) / 100) * R)}
+        fill="rgba(200,30,30,0.16)" stroke="#c81e1e" strokeWidth="2" />
+      {items.map((it, i) => {
+        const [x, y] = pt(i, (Math.min(100, Math.max(0, it.pct)) / 100) * R);
+        return <circle key={i} cx={x} cy={y} r="3.5" fill="#c81e1e" />;
+      })}
+      {items.map((it, i) => {
+        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+        const [x, y] = pt(i, R + 18);
+        const anchor = Math.cos(a) > 0.35 ? 'start' : Math.cos(a) < -0.35 ? 'end' : 'middle';
+        const lines = wrap(it.label);
+        return (
+          <text key={i} x={x} y={y - (lines.length - 1) * 6} textAnchor={anchor} fontSize="10.5" fill="#333">
+            {lines.map((line, j) => (
+              <tspan key={j} x={x} dy={j === 0 ? 0 : 12}>{line}</tspan>
+            ))}
+          </text>
+        );
+      })}
+    </svg>
+  );
 }
