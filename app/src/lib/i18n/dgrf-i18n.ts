@@ -90,7 +90,7 @@ export const UI_COPY = {
     footerLeftPrefix: 'DeliveryPulse (DGRF framework) · Authored by',
     footerAuthor: 'Ali Maleki',
     footerLocation: ', Brno',
-    footerRight: 'Peer-reviewed October 2026 · PM World Journal',
+    footerRight: 'Published in PM World Journal · Dec 2026',
   },
   fa: {
     appTitle: 'DeliveryPulse',

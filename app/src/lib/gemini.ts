@@ -84,8 +84,8 @@ INITIATIVE CONTEXT:
 Name: ${initiativeName}
 Mode: ${evaluation.mode === 'project' ? 'Enterprise Project Mode (DGRF-Project)' : 'Digital Product Mode (DGRF-Product / PrdModule)'}
 Phase: ${evaluation.phaseName}
-Industry: ${projectContext?.industry || 'Enterprise Corporate'}
-Budget/Runway: ${projectContext?.budget || '$10M+'}
+Industry: ${projectContext?.industry || 'not provided — do not assume'}
+Budget/Runway: ${projectContext?.budget || 'not provided — do not assume any figure'}
 
 DGRF ASSESSMENT SCORES:
 - Governance Axis (${evaluation.govAxisName}): ${evaluation.totalGov} / 100 (Raw: ${evaluation.rawGov}, Penalty: ${evaluation.govPenalty})
@@ -98,7 +98,8 @@ DIMENSION BREAKDOWN:
 ${evaluation.dimensionBreakdown.map((d) => `- ${d.code} (${d.name}): ${d.value} / ${d.max} pts (${d.normPercent.toFixed(0)}%)`).join('\n')}
 
 TASK:
-Produce an incisive, clinical executive brief with 3 agent perspectives:
+Ground every statement ONLY in the scores and dimension breakdown above. Do not invent facts that were not asked: no CPI/SPI figures, no budget amounts, no claim that a vendor is onboard or executing, no recovery narrative unless the scores support it. Where information is missing, say what to check instead of asserting it.
+Produce a plain-spoken executive brief with 3 agent perspectives:
 1. Agent 1: Triage Lead (Identifies root cause failure vectors and active governance traps).
 2. Agent 2: Actuary (Analyzes capital burn velocity, contractual or unit economic misalignment, and penalty triggers).
 3. Agent 3: Recovery Architect (Provides a prioritized 30-60-90 day intervention blueprint and 72-hour reset mandate).
@@ -199,7 +200,7 @@ Output strictly valid JSON with no markdown formatting backticks matching this s
 
 /**
  * Deterministic Tri-Agent Advisory Fallback (Zero-Latency / Offline)
- * Formulated upon Ali Maleki's DGRF peer-reviewed paper rules.
+ * Formulated upon Ali Maleki's DGRF paper (published in PM World Journal) rules.
  */
 export function generateDeterministicTriAgentFallback(
   evaluation: DualModeEvaluation,

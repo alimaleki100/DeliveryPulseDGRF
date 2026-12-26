@@ -87,10 +87,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // No response-time promise: Ali replies personally, on his own schedule.
     const triageConfirmation = {
       leadId: leadRecord.id,
-      advisoryTier: quadrantId === 'Q1' ? 'EMERGENCY_TURNAROUND' : 'STRATEGIC_GOVERNANCE',
-      estimatedResponseHours: quadrantId === 'Q1' ? 4 : 24,
       advisorAssigned: 'Ali Maleki',
     };
 

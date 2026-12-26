@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     if (!evaluation || !evaluation.quadrant) {
       return NextResponse.json(
-        { error: 'Valid DGRF dual-mode evaluation payload is required for diagnostic brief generation.' },
+        { error: 'A completed health-check result is required to generate a brief.' },
         { status: 400 }
       );
     }
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('API /api/diagnose error:', error);
     return NextResponse.json(
-      { error: 'Internal Server Error while generating Tri-Agent clinical brief.' },
+      { error: 'Could not generate the brief. Please try again.' },
       { status: 500 }
     );
   }
