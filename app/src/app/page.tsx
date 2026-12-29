@@ -157,7 +157,7 @@ export default function Page() {
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#141414] font-extrabold text-white">AM</div>
               <p className="text-sm leading-relaxed text-neutral-800">
                 {t.author} <a className="text-[#c81e1e] underline" href={PAPER} target="_blank" rel="noreferrer">PM World Journal</a> (Dec 2026).
-                <br /><a className="text-[#c81e1e] underline" href="https://alimaleki.cz">alimaleki.cz</a>
+                <br /><a className="text-[#c81e1e] underline" href="https://alimaleki.eu/consulting/">Ali Maleki — fractional data product & delivery lead</a>
               </p>
             </div>
           </main>
@@ -290,7 +290,7 @@ export default function Page() {
         )}
 
         <footer className="mt-12 border-t border-neutral-300 pt-4 text-[13px] leading-relaxed text-neutral-500">
-          {t.footer} · <a className="underline" href="https://alimaleki.cz">alimaleki.cz</a>
+          {t.footer} · <a className="underline" href="https://alimaleki.eu">alimaleki.eu</a>
           {' · '}<a className="underline" href="/privacy">{t.privacy}</a>
         </footer>
       </div>
