@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         _subject: `DeliveryPulse lead: ${name} (${company})`,
         _replyto: email,
-        source: 'DeliveryPulse diagnostic (pulse.alimaleki.cz)',
+        source: 'DeliveryPulse diagnostic (pulse.alimaleki.eu)',
         name,
         email,
         company,

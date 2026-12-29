@@ -83,7 +83,7 @@ export default function Page() {
     ? `DeliveryPulse result — ${VERDICTS[lang][evaluation.quadrant.id].name}\n` +
       `${t.govRisk}: ${evaluation.totalGov} · ${t.delRisk}: ${evaluation.totalDel}\n` +
       top3.map((d, i) => `${i + 1}. ${questions[d.idx].exposure} — ${questions[d.idx].action}`).join('\n') +
-      `\nhttps://pulse.alimaleki.cz`
+      `\nhttps://pulse.alimaleki.eu`
     : '';
 
   function download() {

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy — DeliveryPulse',
   description: 'How DeliveryPulse handles your answers and contact details.',
-  alternates: { canonical: 'https://pulse.alimaleki.cz/privacy' },
+  alternates: { canonical: 'https://pulse.alimaleki.eu/privacy' },
 };
 
 export default function PrivacyPage() {

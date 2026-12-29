@@ -3,16 +3,16 @@ import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://pulse.alimaleki.cz'),
+  metadataBase: new URL('https://pulse.alimaleki.eu'),
   title: 'DeliveryPulse — Free Project Health Check by Ali Maleki',
   description:
     'Answer 10 plain questions about how your project is governed and delivered. Get a risk map, your three biggest exposure points, and the first moves to make this week. Based on the DGRF framework by Ali Maleki, published in PM World Journal.',
-  alternates: { canonical: 'https://pulse.alimaleki.cz' },
+  alternates: { canonical: 'https://pulse.alimaleki.eu' },
   openGraph: {
     title: 'DeliveryPulse — Where is your project really stuck?',
     description:
       'Free 4-minute project health check: 10 questions, instant risk map, no sign-up. By Ali Maleki.',
-    url: 'https://pulse.alimaleki.cz',
+    url: 'https://pulse.alimaleki.eu',
     siteName: 'DeliveryPulse',
     type: 'website',
   },
