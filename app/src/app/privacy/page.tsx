@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <p><b>Your answers stay in your browser.</b> The health check runs entirely on your device. Nothing you answer is sent anywhere unless you choose to send it.</p>
         <p><b>If you send your result to Ali,</b> the form (your name, work email, company, and your result summary) is emailed to Ali Maleki via Formspree, a form-delivery service. It is used only to reply to you. No newsletter, no sharing with third parties for marketing, and you can ask for it to be deleted at any time by replying to his email.</p>
         <p><b>The optional AI brief</b> sends your scores and answer levels to a server endpoint that generates the brief (using Google Gemini when configured). It does not include your name, email or company.</p>
-        <p><b>Analytics:</b> this site uses Vercel Analytics, which counts page views and a few anonymous funnel events (check started/completed, result downloaded, brief generated, form submitted) without cookies and without identifying you.</p>
+        <p><b>Analytics:</b> this site uses Vercel Analytics, which counts page views and a few anonymous funnel events (check started/completed, result downloaded, brief generated, form submitted) without cookies and without identifying you. The same funnel steps are also counted anonymously on our own server (event name and check type only — no cookies, no IP address, no identifiers) so we can see whether the check is being used.</p>
         <p>Questions: <a className="text-[#c81e1e] underline" href="https://alimaleki.cz">alimaleki.cz</a></p>
       </div>
     </main>

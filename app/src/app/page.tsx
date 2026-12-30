@@ -13,6 +13,18 @@ import { CHART_COPY, Lang, PHASE_COPY, QUESTIONS_BY_PHASE, UI, VERDICTS } from '
 const PAPER = 'https://pmworldjournal.com/article/diagnosing-project-delivery-risk';
 type Screen = 'home' | 'context' | 'phase' | 'quiz' | 'result';
 
+// Mirror funnel events to /api/event (anonymous counts in Vercel Blob),
+// because Vercel Analytics custom events are not visible on the Hobby plan.
+function beacon(name: string, props?: { mode?: string; phase?: string }) {
+  try {
+    const payload = JSON.stringify({ name, ...props });
+    if (!navigator.sendBeacon('/api/event', new Blob([payload], { type: 'application/json' }))) {
+      void fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+    }
+  } catch { /* analytics must never break the flow */ }
+}
+
+
 export default function Page() {
   const [lang, setLang] = useState<Lang>('en');
   const [screen, setScreen] = useState<Screen>('home');
@@ -62,16 +74,16 @@ export default function Page() {
   function chooseMode(m: GovernanceMode) {
     setMode(m); setPhase(PHASE_COPY[m][lang].options[0].key);
     setAnswers(Array(10).fill(null)); setStep(0); setScreen('phase');
-    track('check_context', { mode: m });
+    track('check_context', { mode: m }); beacon('check_context', { mode: m });
   }
   function choosePhase(key: string) {
     setPhase(key); setAnswers(Array(10).fill(null)); setStep(0); setScreen('quiz');
-    track('check_phase', { mode, phase: key });
+    track('check_phase', { mode, phase: key }); beacon('check_phase', { mode, phase: key });
   }
   function answer(level: number) {
     const next = [...answers]; next[step] = level; setAnswers(next);
     if (step < 9) setStep(step + 1);
-    else { setScreen('result'); track('check_completed', { mode, phase }); }
+    else { setScreen('result'); track('check_completed', { mode, phase }); beacon('check_completed', { mode, phase }); }
     window.scrollTo(0, 0);
   }
   function restart() {
@@ -90,7 +102,7 @@ export default function Page() {
     const blob = new Blob([summaryText], { type: 'text/markdown' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'deliverypulse-result.md'; a.click();
-    URL.revokeObjectURL(a.href); track('result_downloaded');
+    URL.revokeObjectURL(a.href); track('result_downloaded'); beacon('result_downloaded', { mode, phase });
   }
 
   async function generateBrief() {
@@ -103,7 +115,7 @@ export default function Page() {
       });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      setBrief(data.brief); setBriefState('idle'); track('brief_generated');
+      setBrief(data.brief); setBriefState('idle'); track('brief_generated'); beacon('brief_generated', { mode, phase });
     } catch { setBriefState('fail'); }
   }
 
@@ -122,7 +134,7 @@ export default function Page() {
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setLeadState('ok'); track('lead_submitted');
+      setLeadState('ok'); track('lead_submitted'); beacon('lead_submitted', { mode, phase });
     } catch { setLeadState('fail'); }
   }
 
@@ -150,7 +162,7 @@ export default function Page() {
               <div><b className="block text-[22px]">~4 min</b><span className="text-[13px] text-neutral-500">{t.f2}</span></div>
               <div><b className="block text-[22px]">{t.instant}</b><span className="text-[13px] text-neutral-500">{t.f3}</span></div>
             </div>
-            <button onClick={() => { setScreen('context'); track('check_started'); }}
+            <button onClick={() => { setScreen('context'); track('check_started'); beacon('check_started'); }}
               className="bg-[#141414] px-7 py-4 text-[17px] font-bold text-white hover:bg-[#c81e1e]">{t.start}</button>
             <p className="mt-3 text-[13px] text-neutral-500">{t.who}</p>
             <div className="mt-11 flex items-center gap-4">
